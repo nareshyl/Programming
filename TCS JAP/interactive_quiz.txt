@@ -1,0 +1,327 @@
+INTERACTIVE QUIZ – PRACTICE ASSIGNMENT II
+JavaScript | Intermediate to Advanced
+
+============================================================
+COMPLETE SOURCE CODE (HTML + CSS + JAVASCRIPT)
+============================================================
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive JavaScript Quiz</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .quiz-container {
+            max-width: 750px;
+            margin: 0 auto;
+            padding: 30px;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            margin-top: 0;
+            text-align: center;
+            color: #0f766e;
+        }
+
+        .description {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        .question {
+            padding: 18px;
+            margin-bottom: 18px;
+            border: 1px solid #dbe3ec;
+            border-radius: 8px;
+        }
+
+        .question h3 {
+            margin: 0 0 14px;
+            font-size: 17px;
+        }
+
+        .option {
+            display: block;
+            margin: 10px 0;
+            padding: 9px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .option:hover {
+            background: #f0fdfa;
+        }
+
+        .option input {
+            margin-right: 9px;
+            cursor: pointer;
+        }
+
+        button {
+            display: block;
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 7px;
+            background: #0f766e;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #115e59;
+        }
+
+        button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        #result {
+            display: none;
+            margin-top: 22px;
+            padding: 20px;
+            text-align: center;
+            border-radius: 8px;
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+        }
+
+        #result h2 {
+            margin-top: 0;
+            color: #047857;
+        }
+
+        #feedback {
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        .error {
+            color: #b91c1c;
+            text-align: center;
+            margin: 12px 0;
+        }
+
+        @media (max-width: 500px) {
+            .quiz-container {
+                padding: 20px 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="quiz-container">
+        <h1>Interactive Quiz</h1>
+        <p class="description">Answer all the questions and submit your quiz.</p>
+
+        <form id="quizForm">
+            <div id="quizQuestions"></div>
+
+            <p id="errorMessage" class="error" role="alert"></p>
+
+            <button type="submit" id="submitButton">Submit Quiz</button>
+        </form>
+
+        <section id="result" aria-live="polite">
+            <h2>Quiz Results</h2>
+            <p id="score"></p>
+            <p id="feedback"></p>
+            <button type="button" id="restartButton">Try Again</button>
+        </section>
+    </main>
+
+    <script>
+        // TASK 1: QUIZ QUESTIONS
+        // Store each question, its options, and its correct answer in an array.
+
+        const quizQuestions = [
+            {
+                question: "Which keyword is used to declare a variable that cannot be reassigned?",
+                options: ["var", "let", "const", "static"],
+                correctAnswer: "const"
+            },
+            {
+                question: "Which method converts a JSON string into a JavaScript object?",
+                options: ["JSON.stringify()", "JSON.parse()", "JSON.convert()", "JSON.object()"],
+                correctAnswer: "JSON.parse()"
+            },
+            {
+                question: "Which array method adds an element to the end of an array?",
+                options: ["pop()", "shift()", "push()", "unshift()"],
+                correctAnswer: "push()"
+            },
+            {
+                question: "What does the typeof operator return for a string value?",
+                options: ["text", "string", "character", "object"],
+                correctAnswer: "string"
+            },
+            {
+                question: "Which statement is used to handle errors in JavaScript?",
+                options: ["try...catch", "if...else", "for...of", "switch"],
+                correctAnswer: "try...catch"
+            }
+        ];
+
+        const quizQuestionsContainer = document.getElementById("quizQuestions");
+        const quizForm = document.getElementById("quizForm");
+        const errorMessage = document.getElementById("errorMessage");
+        const resultSection = document.getElementById("result");
+        const scoreElement = document.getElementById("score");
+        const feedbackElement = document.getElementById("feedback");
+        const submitButton = document.getElementById("submitButton");
+        const restartButton = document.getElementById("restartButton");
+
+        // TASK 1: DISPLAY QUIZ QUESTIONS
+        function displayQuestions() {
+            quizQuestionsContainer.innerHTML = "";
+
+            quizQuestions.forEach((item, questionIndex) => {
+                const questionDiv = document.createElement("div");
+                questionDiv.className = "question";
+
+                const questionHeading = document.createElement("h3");
+                questionHeading.textContent =
+                    (questionIndex + 1) + ". " + item.question;
+
+                questionDiv.appendChild(questionHeading);
+
+                item.options.forEach((option, optionIndex) => {
+                    const label = document.createElement("label");
+                    label.className = "option";
+
+                    const radioButton = document.createElement("input");
+                    radioButton.type = "radio";
+                    radioButton.name = "question" + questionIndex;
+                    radioButton.value = option;
+                    radioButton.id =
+                        "question" + questionIndex + "option" + optionIndex;
+
+                    label.appendChild(radioButton);
+                    label.appendChild(document.createTextNode(option));
+                    questionDiv.appendChild(label);
+                });
+
+                quizQuestionsContainer.appendChild(questionDiv);
+            });
+        }
+
+        // TASK 2: CAPTURE AND SUBMIT USER ANSWERS
+        quizForm.addEventListener("submit", function(event) {
+            event.preventDefault();
+
+            const userAnswers = [];
+
+            // Capture the selected radio-button value for each question.
+            for (let i = 0; i < quizQuestions.length; i++) {
+                const selectedOption = document.querySelector(
+                    'input[name="question' + i + '"]:checked'
+                );
+
+                if (selectedOption === null) {
+                    errorMessage.textContent =
+                        "Please answer all questions before submitting.";
+                    return;
+                }
+
+                userAnswers.push(selectedOption.value);
+            }
+
+            errorMessage.textContent = "";
+
+            // TASK 3: CALCULATE AND DISPLAY QUIZ RESULTS
+            calculateResults(userAnswers);
+        });
+
+        function calculateResults(userAnswers) {
+            let score = 0;
+
+            for (let i = 0; i < quizQuestions.length; i++) {
+                if (userAnswers[i] === quizQuestions[i].correctAnswer) {
+                    score++;
+                }
+            }
+
+            const totalQuestions = quizQuestions.length;
+            const percentage = (score / totalQuestions) * 100;
+
+            scoreElement.textContent =
+                "Your Score: " + score + " out of " + totalQuestions +
+                " (" + percentage + "%)";
+
+            let feedback;
+
+            if (percentage === 100) {
+                feedback = "Excellent! You answered every question correctly.";
+            } else if (percentage >= 60) {
+                feedback = "Good job! You have a good understanding of JavaScript.";
+            } else if (percentage >= 40) {
+                feedback = "Not bad. Keep practising to improve your score.";
+            } else {
+                feedback = "Keep learning and try again. You can do it!";
+            }
+
+            feedbackElement.textContent = feedback;
+
+            resultSection.style.display = "block";
+            submitButton.disabled = true;
+
+            // Prevent changes after submission.
+            const radioButtons = quizForm.querySelectorAll('input[type="radio"]');
+            radioButtons.forEach(function(radio) {
+                radio.disabled = true;
+            });
+
+            resultSection.scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+            });
+        }
+
+        // RESTART THE QUIZ
+        restartButton.addEventListener("click", function() {
+            quizForm.reset();
+
+            const radioButtons = quizForm.querySelectorAll('input[type="radio"]');
+            radioButtons.forEach(function(radio) {
+                radio.disabled = false;
+            });
+
+            submitButton.disabled = false;
+            resultSection.style.display = "none";
+            errorMessage.textContent = "";
+            displayQuestions();
+
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+        });
+
+        // Display the questions when the page first loads.
+        displayQuestions();
+    </script>
+</body>
+</html>
+

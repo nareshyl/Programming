@@ -1,0 +1,40 @@
+-- Removing Logical Duplicity of Source-Destination Routes
+-- Oracle SQL
+
+CREATE TABLE routes (
+    source VARCHAR2(50),
+    destination VARCHAR2(50),
+    distance_km NUMBER
+);
+
+INSERT INTO routes VALUES ('Kolkata', 'New Delhi', 1610);
+INSERT INTO routes VALUES ('New Delhi', 'Kolkata', 1610);
+INSERT INTO routes VALUES ('Chennai', 'Bengaluru', 350);
+INSERT INTO routes VALUES ('Bengaluru', 'Chennai', 350);
+INSERT INTO routes VALUES ('Mumbai', 'Pune', 150);
+INSERT INTO routes VALUES ('Pune', 'Mumbai', 150);
+INSERT INTO routes VALUES ('Hyderabad', 'Chennai', 630);
+
+-- View logical duplicates using a normalized pair ID
+SELECT
+    source,
+    destination,
+    distance_km,
+    LEAST(source, destination) || '_' || GREATEST(source, destination) AS pair_id
+FROM routes;
+
+-- Delete duplicate logical routes, keeping one row per pair and distance
+DELETE FROM routes
+WHERE ROWID NOT IN (
+    SELECT MIN(ROWID)
+    FROM routes
+    GROUP BY
+        LEAST(source, destination),
+        GREATEST(source, destination),
+        distance_km
+);
+
+-- Verify the remaining rows
+SELECT source, destination, distance_km
+FROM routes
+ORDER BY source, destination;

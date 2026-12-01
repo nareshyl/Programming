@@ -1,0 +1,38 @@
+# Exercise 1: Setting Up a Simple LAN
+# Connect two or more devices to the same switch.
+# Replace <interface> with your network interface name (e.g., enp3s0).
+
+# Device 1: Assign a static IP address
+sudo ip addr add 192.168.1.10/24 dev <interface>
+sudo ip link set <interface> up
+
+# Device 2: Assign a static IP address
+sudo ip addr add 192.168.1.11/24 dev <interface>
+sudo ip link set <interface> up
+
+# Test connectivity from Device 1 to Device 2
+ping 192.168.1.11
+
+# Test connectivity from Device 2 to Device 1
+ping 192.168.1.10
+
+
+# Exercise 2: Using Basic Network Commands
+
+# Test connectivity to google.com
+ping google.com
+
+# Trace the network path to google.com (Linux)
+traceroute google.com
+
+# If traceroute is not installed, install it:
+sudo apt install traceroute
+
+# Display IP address, subnet mask/prefix, and interfaces (Linux)
+ip addr
+
+# Display routing table and default gateway (Linux)
+ip route
+
+# Alternative legacy command (may require net-tools)
+ifconfig

@@ -1,0 +1,50 @@
+USER REGISTRATION FEATURE — TEST CASES
+
+TEST CASE TEMPLATE
+Test Case ID | Description | Input | Expected Result | Priority
+
+TC01 | Successful registration with valid inputs | Name: Naresh; Email: naresh@example.com; Password: Strong@123; Confirm: Strong@123 | Registration succeeds and account is created | High
+
+TC02 | Empty name field | Name: blank; other fields valid | Required-field validation message is displayed; registration is blocked | High
+
+TC03 | Empty email field | Email: blank; other fields valid | Required-field validation message is displayed; registration is blocked | High
+
+TC04 | Invalid email format | Email: naresh@; other fields valid | Invalid email format message is displayed | High
+
+TC05 | Duplicate email | Email: already registered email; other fields valid | Duplicate email error is displayed; account is not created | High
+
+TC06 | Password below minimum length | Password: short; Confirm: short | Password length validation message is displayed | High
+
+TC07 | Password at minimum length boundary | Password meets configured minimum length and complexity; Confirm matches | Registration is accepted if all requirements are satisfied | Medium
+
+TC08 | Password lacks complexity | Password: password123; Confirm matches | Password complexity validation message is displayed | High
+
+TC09 | Password and confirmation mismatch | Password: Strong@123; Confirm: Different@123 | Password mismatch message is displayed; registration is blocked | High
+
+TC10 | Empty confirm-password field | Confirm password: blank; other fields valid | Required-field or confirmation validation message is displayed | High
+
+TC11 | All fields empty | Name, email, password, confirm password: blank | Required validation messages are displayed; registration is blocked | High
+
+TC12 | Name contains unsupported characters | Name: ###123; other fields valid | Name validation message is displayed or input is rejected according to requirements | Medium
+
+TC13 | Email with valid subdomain format | Email: user@mail.example.com; other fields valid | Email is accepted if supported by email validation rules | Medium
+
+TC14 | Leading/trailing spaces in email | Email: " user@example.com "; other fields valid | Spaces are trimmed or a validation error is shown consistently; registration must not create an incorrect email | Medium
+
+TC15 | Password and confirmation both valid | Password: Strong@123; Confirm: Strong@123 | Passwords match and registration succeeds when remaining fields are valid | High
+
+TC16 | Registration submission with server error | Valid inputs; server returns an error | User-friendly error is shown; no duplicate/partial account is created; user can retry | Medium
+
+TC17 | Boundary: maximum name length | Name at configured maximum length | Name is accepted if valid | Medium
+
+TC18 | Boundary: name exceeds maximum length | Name one character above configured maximum | Validation error is displayed or excess input is prevented | Medium
+
+TC19 | Boundary: password at maximum length | Password at configured maximum length and meets complexity; Confirm matches | Password is accepted if within supported limit | Medium
+
+TC20 | Boundary: password exceeds maximum length | Password one character above configured maximum | Validation error is displayed or input is limited safely | Medium
+
+NOTE
+Exact password minimum/maximum lengths, name length limits, and complexity rules must be defined in the requirements. Boundary test cases use those configured limits.
+
+COVERAGE
+These test cases cover functional scenarios (successful registration), negative scenarios (empty fields, invalid email, duplicate email, mismatch, weak password, server error), and boundary scenarios (minimum/maximum field lengths). They validate input handling, error messages, account creation, and safe recovery from failures.

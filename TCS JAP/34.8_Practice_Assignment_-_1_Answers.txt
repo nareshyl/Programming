@@ -1,0 +1,71 @@
+NEW TEST PLAN — E-COMMERCE CALCULATION FEATURE
+
+1. IDENTIFIED GAPS IN THE TESTING PROCESS
+- Unit tests covered individual functions but missed calculation edge cases and boundary values.
+- Integration testing between cart, discount, tax, shipping, and payment modules was insufficient or absent.
+- End-to-end, scenario-based testing of complete purchase flows was not performed.
+- System testing did not adequately validate the feature against requirements.
+- User Acceptance Testing (UAT) was missing or insufficient.
+- Test data did not cover different product quantities, discounts, taxes, shipping charges, rounding, and invalid inputs.
+- Regression testing was inadequate after changes.
+
+2. NEW TEST PLAN
+
+A. UNIT TESTING
+Objective: Verify each calculation component independently.
+Test cases:
+- Calculate subtotal for one item and multiple items.
+- Verify quantity × unit price.
+- Verify discount calculation for valid and invalid discount values.
+- Verify tax calculation and rounding.
+- Verify shipping charges and free-shipping thresholds.
+- Test boundary values (zero quantity, minimum/maximum prices) and invalid inputs.
+Expected result: Each component returns the correct value and handles invalid inputs safely.
+
+B. INTEGRATION TESTING
+Objective: Verify that connected modules exchange correct data.
+Test cases:
+- Cart subtotal is correctly passed to the discount module.
+- Discounted amount is correctly passed to tax calculation.
+- Tax and shipping are correctly included in the final total.
+- Final amount is correctly sent to the payment module.
+- Verify handling when discount, tax, or shipping services return errors.
+Expected result: Integrated modules calculate and pass the correct amounts without data mismatch.
+
+C. SYSTEM TESTING
+Objective: Validate the complete e-commerce flow against requirements.
+Test cases:
+- Purchase a single product with no discount.
+- Purchase multiple products with a valid discount code.
+- Purchase with tax and shipping charges.
+- Purchase when the free-shipping threshold is reached.
+- Try invalid or expired discount codes.
+- Test boundary values, rounding, and invalid cart data.
+- Verify the final displayed total matches the amount charged.
+Expected result: The complete system behaves correctly for normal, boundary, and negative scenarios.
+
+D. USER ACCEPTANCE TESTING (UAT)
+Objective: Confirm the feature meets user and business expectations.
+Test cases:
+- Customer adds products, applies a discount, reviews the final total, and completes checkout.
+- Customer removes or changes quantities and confirms the total updates.
+- Customer verifies order summary and payment amount.
+- Business representative validates pricing and discount rules.
+Expected result: Users and stakeholders approve the feature before release.
+
+E. REGRESSION TESTING
+Objective: Ensure fixes do not break existing functionality.
+- Re-run all calculation tests after every bug fix or code change.
+- Re-test cart, checkout, discounts, tax, shipping, order summary, and payment.
+Expected result: Previously working features remain unaffected.
+
+3. TEST EXECUTION AND RELEASE
+- Prepare test cases, test data, and expected results before testing.
+- Execute tests at each level and record actual results.
+- Log defects with severity, steps to reproduce, and evidence.
+- Fix defects and perform retesting.
+- Require successful unit, integration, system, and UAT testing before release.
+- Include calculation-focused regression tests in the CI/CD pipeline.
+
+CONCLUSION
+The production failure occurred because testing focused mainly on isolated units and did not adequately test integrated, end-to-end scenarios. The improved plan covers unit, integration, system, UAT, and regression testing, with calculation edge cases and real purchase workflows to prevent similar defects.

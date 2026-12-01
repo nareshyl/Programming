@@ -1,0 +1,162 @@
+import ipaddress
+
+interfaces = {}
+routing_table = []
+
+def configure_interface(name, address):
+    try:
+        ip_interface = ipaddress.ip_interface(address)
+        interfaces[name] = {
+            "address": str(ip_interface.ip),
+            "prefix": ip_interface.network.prefixlen,
+            "network": str(ip_interface.network),
+            "netmask": str(ip_interface.netmask),
+            "broadcast": str(ip_interface.network.broadcast_address),
+            "hosts": [str(host) for host in ip_interface.network.hosts()]
+        }
+        print(f"Configured {name}: {ip_interface}")
+        print(f"Network: {ip_interface.network}")
+        print(f"Broadcast: {ip_interface.network.broadcast_address}")
+    except ValueError as error:
+        print(f"Invalid IP/CIDR: {error}")
+
+def configure_subnet(name, cidr):
+    try:
+        network = ipaddress.ip_network(cidr, strict=False)
+        if name not in interfaces:
+            interfaces[name] = {}
+        interfaces[name].update({
+            "network": str(network),
+            "netmask": str(network.netmask),
+            "prefix": network.prefixlen,
+            "broadcast": str(network.broadcast_address),
+            "first_host": str(next(network.hosts(), "No usable hosts")),
+            "last_host": str(list(network.hosts())[-1]) if network.num_addresses > 2 else "N/A"
+        })
+        print(f"Subnet configured for {name}: {network}")
+    except ValueError as error:
+        print(f"Invalid subnet: {error}")
+
+def add_route(destination, next_hop, interface):
+    try:
+        network = ipaddress.ip_network(destination, strict=False)
+        gateway = ipaddress.ip_address(next_hop)
+        routing_table.append({
+            "destination": network,
+            "next_hop": gateway,
+            "interface": interface
+        })
+        print(f"Route added: {network} via {gateway} dev {interface}")
+    except ValueError as error:
+        print(f"Invalid route: {error}")
+
+def route_lookup(destination_ip):
+    try:
+        destination = ipaddress.ip_address(destination_ip)
+        matches = [route for route in routing_table
+                   if destination in route["destination"]]
+        if not matches:
+            print(f"No route found for {destination}")
+            return
+        best_route = max(matches, key=lambda route: route["destination"].prefixlen)
+        print("Best route (longest prefix match):")
+        print(f"  Destination: {best_route['destination']}")
+        print(f"  Next hop: {best_route['next_hop']}")
+        print(f"  Interface: {best_route['interface']}")
+    except ValueError:
+        print("Invalid destination IP.")
+
+def troubleshoot():
+    print("\n--- Network Troubleshooting ---")
+    # Detect duplicate IP addresses in simulated interfaces
+    ip_map = {}
+    for name, settings in interfaces.items():
+        if "address" in settings:
+            address = settings["address"]
+            if address in ip_map:
+                print(f"IP CONFLICT: {address} is assigned to {ip_map[address]} and {name}")
+            else:
+                ip_map[address] = name
+
+    if not ip_map:
+        print("No interface IP addresses configured.")
+
+    # Check configured gateway against directly connected networks
+    for route in routing_table:
+        gateway = route["next_hop"]
+        connected_networks = [
+            ipaddress.ip_network(settings["network"], strict=False)
+            for settings in interfaces.values()
+            if "network" in settings
+        ]
+        if connected_networks and not any(gateway in network for network in connected_networks):
+            print(f"WARNING: Gateway {gateway} is not in any configured interface network.")
+        else:
+            print(f"Gateway {gateway}: appears reachable on a configured network.")
+
+    # Check interface configuration consistency
+    for name, settings in interfaces.items():
+        if "address" in settings and "network" in settings:
+            address = ipaddress.ip_address(settings["address"])
+            network = ipaddress.ip_network(settings["network"], strict=False)
+            if address not in network:
+                print(f"WARNING: {name} IP {address} is outside configured subnet {network}.")
+            else:
+                print(f"{name}: IP/subnet configuration appears consistent.")
+
+def display_configuration():
+    print("\n--- Interfaces ---")
+    if not interfaces:
+        print("No interfaces configured.")
+    for name, settings in interfaces.items():
+        print(f"\n{name}:")
+        for key, value in settings.items():
+            print(f"  {key}: {value}")
+
+    print("\n--- Routing Table ---")
+    if not routing_table:
+        print("No routes configured.")
+    for route in routing_table:
+        print(f"{route['destination']} via {route['next_hop']} dev {route['interface']}")
+
+def main():
+    while True:
+        print("\n=== Network Configuration & Troubleshooting Simulator ===")
+        print("1. Configure IP address/interface")
+        print("2. Configure subnet")
+        print("3. Add route")
+        print("4. Route lookup")
+        print("5. Troubleshoot network")
+        print("6. Display configuration")
+        print("7. Exit")
+
+        choice = input("Enter choice (1-7): ").strip()
+
+        if choice == "1":
+            name = input("Interface name: ").strip()
+            address = input("IP address/CIDR (e.g. 192.168.1.10/24): ").strip()
+            configure_interface(name, address)
+        elif choice == "2":
+            name = input("Interface name: ").strip()
+            cidr = input("Subnet CIDR (e.g. 192.168.1.0/24): ").strip()
+            configure_subnet(name, cidr)
+        elif choice == "3":
+            destination = input("Destination network (e.g. 10.0.0.0/8): ").strip()
+            gateway = input("Next-hop IP: ").strip()
+            interface = input("Interface name: ").strip()
+            add_route(destination, gateway, interface)
+        elif choice == "4":
+            destination = input("Destination IP: ").strip()
+            route_lookup(destination)
+        elif choice == "5":
+            troubleshoot()
+        elif choice == "6":
+            display_configuration()
+        elif choice == "7":
+            print("Exiting simulator.")
+            break
+        else:
+            print("Invalid choice. Select 1-7.")
+
+if __name__ == "__main__":
+    main()

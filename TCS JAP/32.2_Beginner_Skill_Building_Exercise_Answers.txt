@@ -1,0 +1,36 @@
+Exercise 1: Explain the different phases of the Software Development Life Cycle (SDLC) with examples. How does each phase contribute to building a reliable software product?
+
+The Software Development Life Cycle (SDLC) is a systematic process used to develop software efficiently and reliably. It consists of the following phases:
+
+1. Planning:
+In this phase, the project goals, scope, feasibility, budget, resources, and schedule are identified. For example, when developing a hospital management system, the team estimates the time, cost, and resources required.
+
+2. Requirement Analysis:
+The developers gather and analyze the needs of users and stakeholders. For a hospital system, requirements may include patient registration, appointment scheduling, billing, medical records, and emergency services. Clearly defined requirements help ensure that the software meets user expectations.
+
+3. Design:
+The system architecture, database, user interface, modules, and technical structure are designed. For example, the hospital system may be divided into patient, doctor, appointment, billing, and administrator modules. Good design improves maintainability, security, and scalability.
+
+4. Implementation (Coding):
+Developers convert the design into source code using suitable programming languages and technologies. For example, developers may implement patient registration and appointment booking using Java or Python. Following coding standards helps produce readable and maintainable code.
+
+5. Testing:
+The software is tested to identify and fix defects. Unit testing, integration testing, system testing, and acceptance testing may be performed. For example, the team checks whether patient details are saved correctly and appointments are scheduled without conflicts. Testing improves correctness, quality, and reliability.
+
+6. Deployment:
+The tested software is released and installed in the production environment for users. For example, the hospital deploys the management system for doctors, nurses, receptionists, and administrators. Proper deployment ensures the system is available and usable.
+
+7. Maintenance:
+After deployment, the software is monitored, bugs are fixed, security updates are applied, and new features are added. For example, the hospital may later add online payment or new medical report features. Maintenance keeps the software secure, useful, and reliable over time.
+
+Each SDLC phase contributes to reliability by ensuring that the software is planned properly, meets requirements, is designed carefully, developed systematically, tested thoroughly, deployed correctly, and maintained continuously.
+
+Exercise 2: Suppose you are assigned to develop software for a hospital management system, which may include patient records, appointment scheduling, billing, and emergency services. Explain why it is important to follow a well-defined software process model instead of jumping directly into coding.
+
+Following a well-defined software process model is important for developing a hospital management system because it is a critical application that handles sensitive patient information and essential healthcare operations. A process model provides a structured approach to planning, requirement gathering, design, development, testing, deployment, and maintenance.
+
+It helps identify the needs of doctors, nurses, patients, receptionists, and administrators before development begins. Proper planning and design ensure that modules such as patient records, appointment scheduling, billing, and emergency services work together correctly. It also helps manage project time, cost, and resources.
+
+Testing at each appropriate stage can detect errors that may cause incorrect patient records, billing mistakes, appointment conflicts, or delays in emergency services. Security and privacy requirements can be considered from the beginning to protect confidential medical information.
+
+A defined process also improves teamwork, documentation, quality control, and future maintenance. Therefore, following an SDLC model helps produce a secure, reliable, efficient, and user-friendly hospital management system, whereas jumping directly into coding may result in poor design, missing requirements, errors, security problems, and costly rework.

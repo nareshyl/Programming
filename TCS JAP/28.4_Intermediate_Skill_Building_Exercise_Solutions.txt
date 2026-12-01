@@ -1,0 +1,12 @@
+# Exercise 1: Formatting and Mounting a Disk
+
+lsblk
+sudo mkfs.ext4 /dev/sdb
+sudo mkdir /mnt/data
+sudo mount /dev/sdb /mnt/data
+df -h
+
+# Exercise 2: File System Repair (fsck)
+
+sudo umount /dev/sdb1
+sudo fsck /dev/sdb1

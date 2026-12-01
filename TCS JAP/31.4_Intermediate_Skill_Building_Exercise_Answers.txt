@@ -1,0 +1,19 @@
+Exercise 1
+
+Starting software development without proper requirement gathering can cause major problems throughout the software development lifecycle. In design, unclear requirements may lead to an incorrect architecture or missing features. During development, developers may make different assumptions, resulting in inconsistent implementation and rework. Testing becomes difficult because there are no clear criteria to verify whether the software meets the client's needs. The client may be dissatisfied when the final product does not match expectations. These changes and rework can increase project cost and delay delivery.
+
+Example: A team develops an online shopping application without clarifying whether users need guest checkout, order tracking, or multiple payment options. Later, the client requests these features, forcing changes to the database, UI, and code. This increases development time, testing effort, and cost.
+
+Exercise 2
+
+The type of maintenance involved is perfective maintenance, because the client requests improved performance without changing the existing functionality.
+
+Steps to address the request:
+1. Gather and clarify performance expectations, such as response time and acceptable load.
+2. Measure the current performance and reproduce the slowdown.
+3. Use profiling and monitoring tools to identify bottlenecks in code, database queries, memory, CPU, or network.
+4. Optimize the identified areas, such as improving queries, caching, algorithms, or resource usage.
+5. Perform performance, regression, and load testing to ensure the application is faster and existing features still work.
+6. Deploy the changes and monitor performance in the production environment.
+
+Performance issues are typically diagnosed by collecting metrics, profiling the application, checking logs, analyzing database queries, and testing under realistic workloads. The identified bottlenecks are then optimized and verified through testing.

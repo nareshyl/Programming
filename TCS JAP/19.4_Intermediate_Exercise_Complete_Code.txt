@@ -1,0 +1,230 @@
+19.4 INTERMEDIATE SKILL BUILDING EXERCISE
+FRONT-END FRAMEWORKS
+
+EXERCISE 1: FETCH AND DISPLAY API DATA USING useEffect (REACT)
+
+File: App.jsx
+------------------------------
+import { useEffect, useState } from "react";
+import "./App.css";
+
+export default function App() {
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    fetch("https://jsonplaceholder.typicode.com/users")
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Failed to fetch data");
+        }
+        return response.json();
+      })
+      .then((data) => setUsers(data))
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
+  }, []);
+
+  if (loading) {
+    return <p className="status">Loading users...</p>;
+  }
+
+  if (error) {
+    return <p className="error">Error: {error}</p>;
+  }
+
+  return (
+    <div className="container">
+      <h1>Users Directory</h1>
+      <div className="cards">
+        {users.map((user) => (
+          <article className="card" key={user.id}>
+            <h2>{user.name}</h2>
+            <p><strong>Username:</strong> {user.username}</p>
+            <p><strong>Email:</strong> {user.email}</p>
+            <p><strong>City:</strong> {user.address.city}</p>
+            <p><strong>Company:</strong> {user.company.name}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+
+File: App.css
+------------------------------
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f3f6fb;
+  color: #222;
+}
+
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px 20px;
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 18px;
+}
+
+.card {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 4px 14px #00000012;
+}
+
+.card h2 {
+  color: #2563eb;
+  margin-top: 0;
+}
+
+.status {
+  text-align: center;
+  margin-top: 60px;
+  font-size: 1.2rem;
+}
+
+.error {
+  text-align: center;
+  color: #b91c1c;
+  margin-top: 60px;
+}
+
+
+File: main.jsx
+------------------------------
+import React from "react";
+import { createRoot } from "react-dom/client";
+import App from "./App.jsx";
+import "./App.css";
+
+createRoot(document.getElementById("root")).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+);
+
+
+File: index.html
+------------------------------
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>API User Cards</title>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module" src="/main.jsx"></script>
+</body>
+</html>
+
+
+File: package.json
+------------------------------
+{
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "vite": "^5.4.0"
+  }
+}
+
+
+REACT SETUP
+1. Install Node.js.
+2. Open terminal inside the React project folder.
+3. Run: npm install
+4. Run: npm run dev
+5. Open the local URL shown in terminal.
+
+
+EXERCISE 2: ANGULAR CITY LIST USING *ngFor
+
+File: city-list.component.ts
+------------------------------
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+
+@Component({
+  selector: 'app-city-list',
+  standalone: true,
+  imports: [CommonModule],
+  templateUrl: './city-list.component.html',
+  styleUrl: './city-list.component.css'
+})
+export class CityListComponent {
+  cities: string[] = ['Delhi', 'Mumbai', 'Chennai', 'Kolkata'];
+}
+
+
+File: city-list.component.html
+------------------------------
+<section class="city-container">
+  <h1>City List</h1>
+  <ul>
+    <li *ngFor="let city of cities">{{ city }}</li>
+  </ul>
+</section>
+
+
+File: city-list.component.css
+------------------------------
+.city-container {
+  font-family: Arial, sans-serif;
+  max-width: 420px;
+  margin: 40px auto;
+  padding: 20px;
+}
+
+h1 {
+  color: #2563eb;
+}
+
+ul {
+  padding-left: 24px;
+}
+
+li {
+  background: #f3f6fb;
+  padding: 10px;
+  margin-bottom: 8px;
+  border-radius: 6px;
+}
+
+
+ANGULAR SETUP
+1. Create a component named city-list.
+2. Add these component files to your Angular project.
+3. Import CityListComponent in your root component and use <app-city-list> in its template.
+4. CommonModule is imported to enable *ngFor.
+
+
+EXPECTED OUTPUT
+React: A loading message appears first, then user details are displayed in cards. If fetching fails, an error message appears.
+Angular: An unordered list displays Delhi, Mumbai, Chennai, and Kolkata.

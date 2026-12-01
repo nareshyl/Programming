@@ -1,0 +1,469 @@
+20.6 ADVANCED SKILL BUILDING EXERCISE
+WEB DEVELOPMENT TOOLS
+MOVIE SEARCH APP — COMPLETE CODE + EXPLANATION
+
+============================================================
+PROJECT: MOVIE SEARCH APP
+============================================================
+
+Features:
+- Search movies using the OMDb REST API
+- Debounced search using setTimeout()
+- Axios for HTTP requests
+- "Load More" pagination
+- Loading skeletons
+- Error and empty-result messages
+- Responsive movie cards
+
+IMPORTANT:
+Get a free API key from https://www.omdbapi.com/apikey.aspx
+Replace YOUR_OMDB_API_KEY in src/App.jsx with your API key.
+
+
+============================================================
+1. CREATE THE PROJECT
+============================================================
+
+Run these commands in the terminal:
+
+npm create vite@latest movie-search-app -- --template react
+cd movie-search-app
+npm install
+npm install axios react-loading-skeleton
+npm install react-loading-skeleton
+npm run dev
+
+Create/replace the following files in the src folder.
+
+
+============================================================
+FILE: src/App.jsx
+============================================================
+
+import { useEffect, useState } from "react";
+import axios from "axios";
+import Skeleton from "react-loading-skeleton";
+import "react-loading-skeleton/dist/skeleton.css";
+import "./App.css";
+
+const API_KEY = "YOUR_OMDB_API_KEY";
+const API_URL = "https://www.omdbapi.com/";
+
+function App() {
+  const [query, setQuery] = useState("");
+  const [movies, setMovies] = useState([]);
+  const [page, setPage] = useState(1);
+  const [totalResults, setTotalResults] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [hasSearched, setHasSearched] = useState(false);
+
+  // Debounced search: wait 500 ms after the user stops typing.
+  useEffect(() => {
+    const trimmedQuery = query.trim();
+
+    if (!trimmedQuery) {
+      setMovies([]);
+      setTotalResults(0);
+      setError("");
+      setHasSearched(false);
+      setPage(1);
+      return;
+    }
+
+    const timeoutId = setTimeout(() => {
+      setPage(1);
+      fetchMovies(trimmedQuery, 1, false);
+    }, 500);
+
+    return () => clearTimeout(timeoutId);
+  }, [query]);
+
+  async function fetchMovies(searchTerm, pageNumber, append) {
+    setLoading(true);
+    setError("");
+    setHasSearched(true);
+
+    try {
+      const response = await axios.get(API_URL, {
+        params: {
+          apikey: API_KEY,
+          s: searchTerm,
+          type: "movie",
+          page: pageNumber
+        }
+      });
+
+      const data = response.data;
+
+      if (data.Response === "True") {
+        setMovies((previousMovies) =>
+          append ? [...previousMovies, ...data.Search] : data.Search
+        );
+        setTotalResults(Number(data.totalResults || 0));
+      } else {
+        if (!append) {
+          setMovies([]);
+          setTotalResults(0);
+        }
+        setError(data.Error || "No movies found.");
+      }
+    } catch (err) {
+      setError("Unable to fetch movies. Please check your connection.");
+      if (!append) {
+        setMovies([]);
+        setTotalResults(0);
+      }
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function loadMore() {
+    const nextPage = page + 1;
+    setPage(nextPage);
+    fetchMovies(query.trim(), nextPage, true);
+  }
+
+  const canLoadMore = movies.length < totalResults && !loading;
+
+  return (
+    <div className="app">
+      <header className="header">
+        <h1>🎬 Movie Search</h1>
+        <p>Find your favorite movies</p>
+      </header>
+
+      <main className="container">
+        <div className="search-box">
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search movies..."
+            aria-label="Search movies"
+          />
+        </div>
+
+        {error && <p className="error">{error}</p>}
+
+        {loading && movies.length === 0 && (
+          <div className="movie-grid">
+            {Array.from({ length: 8 }).map((_, index) => (
+              <div className="movie-card skeleton-card" key={index}>
+                <Skeleton height={280} />
+                <Skeleton height={24} style={{ marginTop: 10 }} />
+                <Skeleton width="60%" />
+              </div>
+            ))}
+          </div>
+        )}
+
+        {!loading && hasSearched && movies.length === 0 && !error && (
+          <p className="empty">No movies found. Try another title.</p>
+        )}
+
+        {movies.length > 0 && (
+          <>
+            <p className="result-count">
+              Showing {movies.length} of {totalResults} results
+            </p>
+
+            <div className="movie-grid">
+              {movies.map((movie) => (
+                <article className="movie-card" key={`${movie.imdbID}-${movie.Title}`}>
+                  <img
+                    src={
+                      movie.Poster && movie.Poster !== "N/A"
+                        ? movie.Poster
+                        : "https://placehold.co/300x450?text=No+Poster"
+                    }
+                    alt={`${movie.Title} poster`}
+                  />
+                  <div className="movie-info">
+                    <h2>{movie.Title}</h2>
+                    <p>{movie.Year}</p>
+                    <p className="movie-type">{movie.Type}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            {loading && movies.length > 0 && (
+              <p className="loading-more">Loading more movies...</p>
+            )}
+
+            {canLoadMore && (
+              <button className="load-more" onClick={loadMore}>
+                Load More
+              </button>
+            )}
+          </>
+        )}
+      </main>
+
+      <footer>
+        <p>Movie data powered by OMDb API</p>
+      </footer>
+    </div>
+  );
+}
+
+export default App;
+
+
+============================================================
+FILE: src/App.css
+============================================================
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background: #101827;
+  color: #f8fafc;
+}
+
+.app {
+  min-height: 100vh;
+}
+
+.header {
+  text-align: center;
+  padding: 35px 20px;
+  background: linear-gradient(135deg, #7c3aed, #2563eb);
+}
+
+.header h1 {
+  margin: 0 0 10px;
+  font-size: 2.4rem;
+}
+
+.header p {
+  margin: 0;
+}
+
+.container {
+  max-width: 1200px;
+  margin: auto;
+  padding: 25px 20px 50px;
+}
+
+.search-box {
+  max-width: 600px;
+  margin: 0 auto 25px;
+}
+
+.search-box input {
+  width: 100%;
+  padding: 15px 18px;
+  border: 2px solid #475569;
+  border-radius: 12px;
+  background: #1e293b;
+  color: white;
+  font-size: 1rem;
+  outline: none;
+}
+
+.search-box input:focus {
+  border-color: #60a5fa;
+}
+
+.result-count {
+  color: #cbd5e1;
+  margin-bottom: 20px;
+}
+
+.movie-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 20px;
+}
+
+.movie-card {
+  overflow: hidden;
+  background: #1e293b;
+  border-radius: 12px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s;
+}
+
+.movie-card:hover {
+  transform: translateY(-5px);
+}
+
+.movie-card img {
+  width: 100%;
+  height: 280px;
+  display: block;
+  object-fit: cover;
+  background: #334155;
+}
+
+.movie-info {
+  padding: 14px;
+}
+
+.movie-info h2 {
+  font-size: 1.05rem;
+  margin: 0 0 8px;
+}
+
+.movie-info p {
+  margin: 5px 0;
+  color: #cbd5e1;
+}
+
+.movie-type {
+  text-transform: capitalize;
+  font-size: 0.85rem;
+}
+
+.skeleton-card {
+  padding: 10px;
+}
+
+.error,
+.empty {
+  text-align: center;
+  padding: 20px;
+  color: #fca5a5;
+}
+
+.loading-more {
+  text-align: center;
+  color: #cbd5e1;
+  margin: 25px;
+}
+
+.load-more {
+  display: block;
+  margin: 30px auto 0;
+  padding: 12px 28px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.load-more:hover {
+  background: #1d4ed8;
+}
+
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #94a3b8;
+}
+
+@media (max-width: 500px) {
+  .header h1 {
+    font-size: 1.8rem;
+  }
+
+  .movie-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .movie-card img {
+    height: 220px;
+  }
+}
+
+
+============================================================
+FILE: src/main.jsx
+============================================================
+
+import React from "react";
+import ReactDOM from "react-dom/client";
+import App from "./App.jsx";
+
+ReactDOM.createRoot(document.getElementById("root")).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+);
+
+
+============================================================
+FILE: index.html
+============================================================
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Movie Search App</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
+
+
+============================================================
+HOW TO GET AND ADD THE OMDb API KEY
+============================================================
+
+1. Visit https://www.omdbapi.com/apikey.aspx
+2. Select the free API key option and complete the registration.
+3. Check your email for the API key.
+4. In src/App.jsx, replace:
+
+   const API_KEY = "YOUR_OMDB_API_KEY";
+
+   with your own key, for example:
+
+   const API_KEY = "your_actual_key_here";
+
+5. Save the file and run the app.
+
+
+============================================================
+HOW TO RUN THE PROJECT
+============================================================
+
+1. Open the project folder in VS Code.
+2. Open the terminal in the project folder.
+3. Run:
+
+   npm run dev
+
+4. Open the local URL shown in the terminal (usually http://localhost:5173).
+5. Enter a movie title in the search box.
+6. Wait briefly after typing—the search is debounced.
+7. Click "Load More" to load the next page of results.
+
+
+============================================================
+EXPLANATION
+============================================================
+
+- React useState stores the search term, movie list, page number, loading state,
+  error message, and total result count.
+- useEffect watches the search input and creates a 500 ms setTimeout delay.
+  If the user types again before the delay ends, clearTimeout cancels the old
+  search so unnecessary API requests are avoided. This is called debouncing.
+- Axios sends HTTP GET requests to the OMDb API with the search term and page
+  number as query parameters.
+- OMDb returns movie data in JSON. The app maps the results into movie cards.
+- Pagination uses the API's page parameter. "Load More" requests the next page
+  and appends those movies to the existing list.
+- React Loading Skeleton shows placeholder cards while the initial request is
+  being loaded.
+- Error and empty-result messages help the user understand failed or empty searches.
+
+2-LINE SUMMARY:
+This React app uses Axios to fetch movie information from the OMDb REST API and
+implements debounced searching with setTimeout() to avoid repeated requests.
+It supports paginated "Load More" results, loading skeletons, and responsive
+movie cards.

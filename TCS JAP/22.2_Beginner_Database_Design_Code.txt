@@ -1,0 +1,63 @@
+-- Exercise 1: Identifying Entities, Attributes, and Relationships
+
+CREATE TABLE Student (
+    StudentID INT PRIMARY KEY,
+    StudentName VARCHAR(100) NOT NULL,
+    Email VARCHAR(150) UNIQUE NOT NULL
+);
+
+CREATE TABLE Course (
+    CourseCode VARCHAR(10) PRIMARY KEY,
+    Title VARCHAR(100) NOT NULL,
+    Instructor VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE Enrollment (
+    EnrollmentID INT PRIMARY KEY,
+    StudentID INT NOT NULL,
+    CourseCode VARCHAR(10) NOT NULL,
+    FOREIGN KEY (StudentID) REFERENCES Student(StudentID),
+    FOREIGN KEY (CourseCode) REFERENCES Course(CourseCode),
+    UNIQUE (StudentID, CourseCode)
+);
+
+-- Insert sample students
+INSERT INTO Student (StudentID, StudentName, Email) VALUES
+(1, 'Alice Lee', 'alice@univ.edu'),
+(2, 'Bob Smith', 'bob@univ.edu'),
+(3, 'Carol Jones', 'carol@univ.edu');
+
+-- Insert sample courses
+INSERT INTO Course (CourseCode, Title, Instructor) VALUES
+('CS101', 'Databases', 'Dr. Patel'),
+('MA201', 'Calculus', 'Dr. Gomez'),
+('EN150', 'Literature', 'Dr. Reed');
+
+-- Insert sample enrollments
+INSERT INTO Enrollment (EnrollmentID, StudentID, CourseCode) VALUES
+(1, 1, 'CS101'),
+(2, 1, 'MA201'),
+(3, 2, 'CS101'),
+(4, 3, 'EN150');
+
+-- Display the tables
+SELECT * FROM Student;
+SELECT * FROM Course;
+SELECT * FROM Enrollment;
+
+-- Exercise 2: ER Relationship represented using tables
+-- Student and Course have a many-to-many relationship.
+-- Enrollment acts as the linking entity/table.
+
+-- Display students and the courses they are enrolled in
+SELECT
+    Student.StudentID,
+    Student.StudentName,
+    Course.CourseCode,
+    Course.Title,
+    Course.Instructor
+FROM Enrollment
+INNER JOIN Student
+    ON Enrollment.StudentID = Student.StudentID
+INNER JOIN Course
+    ON Enrollment.CourseCode = Course.CourseCode;

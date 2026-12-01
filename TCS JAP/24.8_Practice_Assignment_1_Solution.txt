@@ -1,0 +1,79 @@
+-- Practice Assignment 1: Before Delete Trigger / Soft Delete
+-- SQL Server (uses INSTEAD OF DELETE because SQL Server has no BEFORE DELETE trigger)
+
+CREATE TABLE Securities (
+    RowID INT PRIMARY KEY,
+    SecurityID VARCHAR(30) NOT NULL,
+    Issuer VARCHAR(100),
+    IssuerName VARCHAR(150),
+    Issue VARCHAR(100),
+    MaturityDate DATE,
+    ExpiryDate DATE,
+    DeletedDate DATETIME NULL
+);
+
+CREATE TABLE DeleteLog (
+    LogID INT IDENTITY(1,1) PRIMARY KEY,
+    RowID INT,
+    SecurityID VARCHAR(30),
+    Issuer VARCHAR(100),
+    IssuerName VARCHAR(150),
+    Issue VARCHAR(100),
+    MaturityDate DATE,
+    ExpiryDate DATE,
+    AttemptedBy SYSNAME NOT NULL,
+    AttemptedAt DATETIME NOT NULL DEFAULT GETDATE(),
+    ActionTaken VARCHAR(30) NOT NULL
+);
+
+INSERT INTO Securities
+    (RowID, SecurityID, Issuer, IssuerName, Issue, MaturityDate, ExpiryDate)
+VALUES
+    (1, 'SEC001', 'ABC', 'ABC Corporation', 'Bond Issue A', '2030-12-31', '2030-12-31'),
+    (2, 'SEC002', 'XYZ', 'XYZ Limited', 'Bond Issue B', '2032-06-30', '2032-06-30'),
+    (3, 'SEC003', 'DEF', 'DEF Industries', 'Bond Issue C', '2035-03-31', '2035-03-31');
+
+GO
+
+CREATE TRIGGER trg_Securities_InsteadOfDelete
+ON Securities
+INSTEAD OF DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    -- Log the attempted delete and the rows affected
+    INSERT INTO DeleteLog
+        (RowID, SecurityID, Issuer, IssuerName, Issue,
+         MaturityDate, ExpiryDate, AttemptedBy, ActionTaken)
+    SELECT
+        d.RowID, d.SecurityID, d.Issuer, d.IssuerName, d.Issue,
+        d.MaturityDate, d.ExpiryDate, ORIGINAL_LOGIN(), 'Soft Deleted'
+    FROM deleted AS d;
+
+    -- Soft delete: retain the row but mark it as deleted
+    UPDATE s
+    SET DeletedDate = GETDATE()
+    FROM Securities AS s
+    INNER JOIN deleted AS d ON s.RowID = d.RowID
+    WHERE s.DeletedDate IS NULL;
+END;
+GO
+
+-- Test delete attempt (the trigger logs it and soft-deletes the row)
+DELETE FROM Securities
+WHERE RowID = 2;
+
+-- Verify active rows
+SELECT *
+FROM Securities
+WHERE DeletedDate IS NULL;
+
+-- Verify all rows, including soft-deleted rows
+SELECT *
+FROM Securities;
+
+-- Verify delete-attempt log
+SELECT *
+FROM DeleteLog
+ORDER BY LogID;

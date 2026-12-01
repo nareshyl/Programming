@@ -1,0 +1,79 @@
+import threading
+import time
+import queue
+
+# 1. Mutex Lock: only one thread updates shared data at a time.
+shared_counter = 0
+mutex = threading.Lock()
+
+def increment_counter():
+    global shared_counter
+    for _ in range(10000):
+        with mutex:
+            shared_counter += 1
+
+def mutex_demo():
+    threads = [threading.Thread(target=increment_counter) for _ in range(5)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    print("Mutex counter:", shared_counter)  # Expected: 50000
+
+
+# 2. Semaphore: limit access to a resource to two threads at a time.
+resource_semaphore = threading.Semaphore(2)
+
+def use_limited_resource(thread_id):
+    with resource_semaphore:
+        print(f"Thread {thread_id} is using the resource")
+        time.sleep(1)
+        print(f"Thread {thread_id} released the resource")
+
+def semaphore_demo():
+    threads = [
+        threading.Thread(target=use_limited_resource, args=(i,))
+        for i in range(1, 6)
+    ]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+
+
+# 3. Producer-Consumer example using a thread-safe queue.
+buffer = queue.Queue(maxsize=3)
+
+def producer():
+    for item in range(1, 6):
+        buffer.put(item)  # Waits if the buffer is full
+        print("Produced:", item)
+    buffer.put(None)  # Sentinel to signal completion
+
+def consumer():
+    while True:
+        item = buffer.get()  # Waits if the buffer is empty
+        if item is None:
+            buffer.task_done()
+            break
+        print("Consumed:", item)
+        buffer.task_done()
+
+def producer_consumer_demo():
+    producer_thread = threading.Thread(target=producer)
+    consumer_thread = threading.Thread(target=consumer)
+    producer_thread.start()
+    consumer_thread.start()
+    producer_thread.join()
+    consumer_thread.join()
+
+
+if __name__ == "__main__":
+    print("--- Mutex Lock Demo ---")
+    mutex_demo()
+
+    print("\n--- Semaphore Demo ---")
+    semaphore_demo()
+
+    print("\n--- Producer-Consumer Demo ---")
+    producer_consumer_demo()

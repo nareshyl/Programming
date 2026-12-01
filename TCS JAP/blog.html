@@ -1,0 +1,338 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Blog Website</title>
+
+    <style>
+        /* General Styling */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        /* Header */
+        header {
+            background-color: #1e293b;
+            color: white;
+            padding: 20px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: bold;
+            color: #38bdf8;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+            font-size: 16px;
+        }
+
+        nav a:hover {
+            color: #38bdf8;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, #2563eb, #0f172a);
+            color: white;
+            text-align: center;
+            padding: 65px 20px;
+        }
+
+        .hero h1 {
+            font-size: 38px;
+            margin-bottom: 10px;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        /* Blog Posts */
+        .blog-posts h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #1e293b;
+        }
+
+        article {
+            background-color: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        article h3 {
+            color: #2563eb;
+            font-size: 23px;
+            margin-bottom: 8px;
+        }
+
+        .date {
+            color: #888;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .author {
+            margin-top: 15px;
+            color: #475569;
+            font-weight: bold;
+        }
+
+        /* Comment Section */
+        .comments {
+            background-color: white;
+            padding: 30px;
+            margin-top: 40px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        .comments h2 {
+            margin-bottom: 20px;
+            color: #1e293b;
+        }
+
+        .comments label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .comments input,
+        .comments textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        .comments textarea {
+            resize: vertical;
+        }
+
+        .comments button {
+            background-color: #2563eb;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            margin-top: 18px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .comments button:hover {
+            background-color: #1d4ed8;
+        }
+
+        /* Footer */
+        footer {
+            background-color: #1e293b;
+            color: white;
+            text-align: center;
+            padding: 25px;
+            margin-top: 50px;
+        }
+
+        footer a {
+            color: #38bdf8;
+            text-decoration: none;
+            margin: 0 10px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 600px) {
+            header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            nav a {
+                margin: 0 7px;
+                font-size: 14px;
+            }
+
+            .hero h1 {
+                font-size: 28px;
+            }
+
+            article {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Header and Navigation -->
+    <header>
+
+        <div class="logo">MyBlog</div>
+
+        <nav>
+            <a href="#home">Home</a>
+            <a href="#posts">Blog</a>
+            <a href="#comments">Comments</a>
+            <a href="#contact">Contact</a>
+        </nav>
+
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+
+        <h1>Welcome to My Blog</h1>
+
+        <p>Sharing Ideas, Experiences and Knowledge</p>
+
+    </section>
+
+    <div class="container">
+
+        <!-- Task 1: Blog Post Management -->
+        <section class="blog-posts" id="posts">
+
+            <h2>Latest Blog Posts</h2>
+
+            <article>
+
+                <h3>Introduction to Web Development</h3>
+
+                <p class="date">Published on: 09 November 2026</p>
+
+                <p>
+                    Web development is the process of creating
+                    websites and web applications. It involves
+                    technologies like HTML, CSS and JavaScript.
+
+                    HTML provides structure, CSS adds styling
+                    and JavaScript makes websites interactive.
+                </p>
+
+                <p class="author">Author: Naresh</p>
+
+            </article>
+
+            <article>
+
+                <h3>Importance of Learning Programming</h3>
+
+                <p class="date">Published on: 08 November 2026</p>
+
+                <p>
+                    Programming is an essential skill in today's
+                    digital world. It helps us solve problems,
+                    automate tasks and build useful applications.
+
+                    Learning programming improves logical
+                    thinking and creativity.
+                </p>
+
+                <p class="author">Author: Naresh</p>
+
+            </article>
+
+            <article>
+
+                <h3>Future of Artificial Intelligence</h3>
+
+                <p class="date">Published on: 07 November 2026</p>
+
+                <p>
+                    Artificial Intelligence is transforming
+                    different industries. It helps computers
+                    understand information, learn patterns
+                    and perform intelligent tasks.
+
+                    AI has applications in healthcare,
+                    education, business and technology.
+                </p>
+
+                <p class="author">Author: Naresh</p>
+
+            </article>
+
+        </section>
+
+        <!-- Task 2: Comment Section -->
+        <section class="comments" id="comments">
+
+            <h2>Leave a Comment</h2>
+
+            <form action="#" method="post">
+
+                <label for="name">Name:</label>
+
+                <input type="text"
+                       id="name"
+                       name="name"
+                       placeholder="Enter your name"
+                       required>
+
+                <label for="email">Email:</label>
+
+                <input type="email"
+                       id="email"
+                       name="email"
+                       placeholder="Enter your email"
+                       required>
+
+                <label for="comment">Comment:</label>
+
+                <textarea id="comment"
+                          name="comment"
+                          rows="5"
+                          placeholder="Write your comment here..."
+                          required></textarea>
+
+                <button type="submit">Post Comment</button>
+
+            </form>
+
+        </section>
+
+    </div>
+
+    <!-- Task 3: Footer -->
+    <footer id="contact">
+
+        <p>&copy; 2026 MyBlog. All Rights Reserved.</p>
+
+        <p>
+            <a href="https://www.instagram.com/">Instagram</a>
+            <a href="https://www.linkedin.com/">LinkedIn</a>
+            <a href="https://github.com/">GitHub</a>
+        </p>
+
+    </footer>
+
+</body>
+</html>

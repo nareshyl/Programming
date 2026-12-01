@@ -1,0 +1,6 @@
+# Create a snapshot of /home
+sudo btrfs subvolume snapshot /home /home_backup
+
+# Restore from the snapshot if needed
+sudo mv /home /home_corrupted
+sudo mv /home_backup /home

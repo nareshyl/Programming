@@ -1,0 +1,23 @@
+Exercise 1: Compare Waterfall and Incremental Models for the Smart Public Transportation Booking System
+
+Waterfall Model:
+- Development Flexibility: Waterfall follows a sequential approach. Requirements are defined upfront, so changes during later stages are difficult and costly.
+- Risk Mitigation: Risks may be discovered relatively late because the complete system is generally tested after development. Detailed planning and documentation help control risks, but late discovery can be expensive.
+- User Feedback: Feedback is usually gathered at milestones or after delivery, so incorporating feedback during development is less flexible.
+- Scalability and Reliability: A complete system can be designed upfront, but integrating new transport modes later may require significant changes if the original design does not account for expansion.
+- Suitability: It is better when requirements are stable and clearly defined.
+
+Incremental Model:
+- Development Flexibility: The system is developed and delivered in smaller increments. Changes and improvements can be incorporated between increments.
+- Risk Mitigation: Each increment can be tested and evaluated before the next is developed, allowing issues to be identified and addressed earlier.
+- User Feedback: Users can provide feedback after each release, and the team can improve usability and features in subsequent increments.
+- Scalability and Reliability: The system can be expanded gradually by adding modules for bus, train, and metro services. Each increment is tested, helping maintain reliability as the system grows.
+- Suitability: It is appropriate for projects that need phased delivery, evolving feedback, and progressive expansion.
+
+Exercise 2: Recommended Process Model
+
+The Incremental Model is the most suitable model for the smart public transportation booking system. The project can be released in phases, beginning with bus services, then integrating train services, and finally metro services. Each increment can provide working features such as real-time booking, schedule management, and ticket validation.
+
+The bus-service increment can be launched first and tested with real users. Feedback can be collected to improve usability, performance, and reliability before adding train and metro services. This phased approach reduces risk because problems can be identified and corrected in each release rather than waiting until the entire system is completed.
+
+A strong initial architecture and requirements plan should also be established to support millions of users, secure transactions, reliable ticket validation, and integration of new transport modes. Each increment should undergo thorough testing and deployment checks. Therefore, an Incremental approach with careful upfront architecture and risk planning is cost-effective, flexible, supports progressive deployment, incorporates user feedback, and helps maintain system scalability and reliability.

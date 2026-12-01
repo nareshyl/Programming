@@ -1,0 +1,42 @@
+Exercise 1 - Data Cleaning and Preparation
+
+Sample Data (paste into Excel):
+Order ID	Customer Name	Region	Sales	Quantity
+1001	Alice	East	250	2
+1002	Bob	West		1
+1003	Carol	East	150	
+1004	David	North	300	3
+
+COUNTBLANK formulas:
+=COUNTBLANK(D2:D5)
+=COUNTBLANK(E2:E5)
+
+Fill missing values:
+D3: N/A
+E4: N/A
+
+Exercise 2 - Creating Basic Charts for Visualization
+
+Sample Data (paste into Excel):
+Region	Sales
+East	400
+West	300
+North	200
+South	100
+
+Total Sales:
+=SUM(B2:B5)
+
+Chart Data:
+Select A1:B5
+Insert > Column or Bar Chart > Clustered Column
+
+Chart Title:
+Total Sales by Region
+
+Axis Titles:
+Horizontal Axis: Region
+Vertical Axis: Sales
+
+Data Labels:
+Chart Elements > Data Labels

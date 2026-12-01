@@ -1,0 +1,48 @@
+# Exercise 1: Firewall Rule Simulation (iptables)
+
+#!/bin/bash
+
+# Allow incoming SSH traffic
+sudo iptables -A INPUT -p tcp --dport 22 -j ACCEPT
+
+# Allow established and related connections
+sudo iptables -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+
+# Block all other incoming traffic
+sudo iptables -A INPUT -j DROP
+
+# Allow outgoing HTTP traffic
+sudo iptables -A OUTPUT -p tcp --dport 80 -j ACCEPT
+
+# Allow outgoing HTTPS traffic
+sudo iptables -A OUTPUT -p tcp --dport 443 -j ACCEPT
+
+# Allow established and related outgoing connections
+sudo iptables -A OUTPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+
+# View firewall rules
+sudo iptables -L -v
+
+
+# Exercise 2: SQL Injection Mitigation
+
+import sqlite3
+
+username = input("Enter username: ")
+password = input("Enter password: ")
+
+connection = sqlite3.connect("users.db")
+cursor = connection.cursor()
+
+# Use parameterized query to prevent SQL injection
+query = "SELECT * FROM users WHERE username = ? AND password = ?"
+cursor.execute(query, (username, password))
+
+result = cursor.fetchone()
+
+if result:
+    print("Login successful")
+else:
+    print("Invalid username or password")
+
+connection.close()

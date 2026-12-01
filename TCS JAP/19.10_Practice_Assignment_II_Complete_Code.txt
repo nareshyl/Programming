@@ -1,0 +1,425 @@
+19.10 PRACTICE ASSIGNMENT II
+INTERACTIVE RECIPE FINDER USING VUE.JS
+
+This project includes:
+1. Ingredient Search Bar
+2. Recipe List fetched from TheMealDB API
+3. Recipe Details (ingredients, instructions, image)
+4. Responsive Recipe Finder Layout
+
+FILES
+==================================================
+
+FILE 1: index.html
+--------------------------------------------------
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive Recipe Finder</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <header class="header">
+      <h1>🍳 Recipe Finder</h1>
+      <p>Find delicious recipes using your ingredients</p>
+    </header>
+
+    <main class="container">
+      <search-bar @search="searchRecipes"></search-bar>
+
+      <p class="status" v-if="loading">Searching recipes...</p>
+      <p class="status error" v-if="error">{{ error }}</p>
+
+      <div class="content-layout">
+        <recipe-list
+          :recipes="recipes"
+          :selected-recipe="selectedRecipe"
+          @select="getRecipeDetails">
+        </recipe-list>
+
+        <recipe-details :recipe="selectedRecipe"></recipe-details>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
+
+
+FILE 2: style.css
+--------------------------------------------------
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f5f7f4;
+  color: #26332b;
+}
+
+.header {
+  background: linear-gradient(135deg, #2f855a, #22543d);
+  color: white;
+  text-align: center;
+  padding: 32px 16px;
+}
+
+.header h1 {
+  margin: 0 0 10px;
+}
+
+.header p {
+  margin: 0;
+}
+
+.container {
+  max-width: 1200px;
+  margin: auto;
+  padding: 24px 18px;
+}
+
+.search-box {
+  display: flex;
+  gap: 10px;
+  max-width: 650px;
+  margin: 0 auto 24px;
+}
+
+.search-box input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #cbd5d0;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+button {
+  border: 0;
+  border-radius: 8px;
+  padding: 12px 16px;
+  background: #2f855a;
+  color: white;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #276749;
+}
+
+.content-layout {
+  display: grid;
+  grid-template-columns: minmax(250px, 360px) 1fr;
+  gap: 22px;
+  align-items: start;
+}
+
+.recipe-list,
+.recipe-details {
+  background: white;
+  border-radius: 12px;
+  padding: 18px;
+  box-shadow: 0 3px 12px #0000000d;
+}
+
+.recipe-list h2,
+.recipe-details h2 {
+  margin-top: 0;
+}
+
+.recipe-item {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  margin: 10px 0;
+  padding: 10px;
+  text-align: left;
+  color: #26332b;
+  background: #f3f7f4;
+  border: 2px solid transparent;
+}
+
+.recipe-item:hover,
+.recipe-item.selected {
+  border-color: #2f855a;
+  background: #e6f4ea;
+}
+
+.recipe-item img {
+  width: 70px;
+  height: 70px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.recipe-item span {
+  font-weight: bold;
+}
+
+.recipe-details img.hero {
+  width: 100%;
+  max-height: 350px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.recipe-details h2 {
+  margin: 16px 0;
+}
+
+.recipe-details h3 {
+  color: #276749;
+}
+
+.ingredients {
+  columns: 2;
+  padding-left: 20px;
+}
+
+.status {
+  text-align: center;
+  margin: 18px;
+}
+
+.error {
+  color: #b91c1c;
+}
+
+.placeholder {
+  color: #64748b;
+  text-align: center;
+  padding: 35px 10px;
+}
+
+@media (max-width: 760px) {
+  .content-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .ingredients {
+    columns: 1;
+  }
+
+  .search-box {
+    flex-direction: column;
+  }
+}
+
+
+FILE 3: app.js
+--------------------------------------------------
+const { createApp } = Vue;
+
+// Component 1: Ingredient Search Bar
+const SearchBar = {
+  template: `
+    <form class="search-box" @submit.prevent="submitSearch">
+      <input
+        v-model="ingredient"
+        type="text"
+        placeholder="Enter an ingredient (e.g., chicken)"
+        aria-label="Ingredient to search"
+      />
+      <button type="submit">Search Recipes</button>
+    </form>
+  `,
+  data() {
+    return {
+      ingredient: "chicken"
+    };
+  },
+  methods: {
+    submitSearch() {
+      const value = this.ingredient.trim();
+      if (value) {
+        this.$emit("search", value);
+      }
+    }
+  }
+};
+
+// Component 2: Recipe List
+const RecipeList = {
+  props: ["recipes", "selectedRecipe"],
+  emits: ["select"],
+  template: `
+    <section class="recipe-list">
+      <h2>Recipes</h2>
+      <p v-if="recipes.length === 0" class="placeholder">
+        Search for an ingredient to find recipes.
+      </p>
+      <button
+        v-for="recipe in recipes"
+        :key="recipe.idMeal"
+        class="recipe-item"
+        :class="{ selected: selectedRecipe && selectedRecipe.idMeal === recipe.idMeal }"
+        @click="$emit('select', recipe)"
+      >
+        <img :src="recipe.strMealThumb" :alt="recipe.strMeal">
+        <span>{{ recipe.strMeal }}</span>
+      </button>
+    </section>
+  `
+};
+
+// Component 3: Recipe Details
+const RecipeDetails = {
+  props: ["recipe"],
+  template: `
+    <section class="recipe-details">
+      <div v-if="!recipe" class="placeholder">
+        <h2>Recipe Details</h2>
+        Select a recipe from the list to view its details.
+      </div>
+
+      <div v-else>
+        <img class="hero" :src="recipe.strMealThumb" :alt="recipe.strMeal">
+        <h2>{{ recipe.strMeal }}</h2>
+
+        <h3>Ingredients</h3>
+        <ul class="ingredients">
+          <li v-for="ingredient in recipe.ingredients" :key="ingredient">
+            {{ ingredient }}
+          </li>
+        </ul>
+
+        <h3>Instructions</h3>
+        <p>{{ recipe.strInstructions }}</p>
+      </div>
+    </section>
+  `
+};
+
+createApp({
+  components: {
+    SearchBar,
+    RecipeList,
+    RecipeDetails
+  },
+
+  data() {
+    return {
+      recipes: [],
+      selectedRecipe: null,
+      loading: false,
+      error: ""
+    };
+  },
+
+  methods: {
+    async searchRecipes(ingredient) {
+      this.loading = true;
+      this.error = "";
+      this.recipes = [];
+      this.selectedRecipe = null;
+
+      try {
+        const url = `https://www.themealdb.com/api/json/v1/1/filter.php?i=${encodeURIComponent(ingredient)}`;
+        const response = await fetch(url);
+
+        if (!response.ok) {
+          throw new Error("Unable to fetch recipes. Please try again.");
+        }
+
+        const data = await response.json();
+        this.recipes = data.meals || [];
+
+        if (this.recipes.length === 0) {
+          this.error = "No recipes found for that ingredient. Try another ingredient.";
+        }
+      } catch (err) {
+        this.error = err.message || "Something went wrong.";
+      } finally {
+        this.loading = false;
+      }
+    },
+
+    async getRecipeDetails(recipe) {
+      this.error = "";
+
+      try {
+        const url = `https://www.themealdb.com/api/json/v1/1/lookup.php?i=${recipe.idMeal}`;
+        const response = await fetch(url);
+
+        if (!response.ok) {
+          throw new Error("Could not load recipe details.");
+        }
+
+        const data = await response.json();
+        const meal = data.meals && data.meals[0];
+
+        if (!meal) {
+          throw new Error("Recipe details were not found.");
+        }
+
+        // Build an ingredient list from the API's ingredient and measure fields.
+        meal.ingredients = [];
+        for (let i = 1; i <= 20; i++) {
+          const ingredient = meal[`strIngredient${i}`];
+          const measure = meal[`strMeasure${i}`];
+
+          if (ingredient && ingredient.trim()) {
+            meal.ingredients.push(`${measure ? measure.trim() : ""} ${ingredient.trim()}`.trim());
+          }
+        }
+
+        this.selectedRecipe = meal;
+      } catch (err) {
+        this.error = err.message || "Unable to load recipe details.";
+      }
+    }
+  },
+
+  mounted() {
+    // Load a sample search when the app first opens.
+    this.searchRecipes("chicken");
+  }
+}).mount("#app");
+
+
+HOW TO RUN
+--------------------------------------------------
+1. Create a folder named RecipeFinder.
+2. Create these three files: index.html, style.css, and app.js.
+3. Copy each code section into its corresponding file.
+4. Open index.html in a web browser.
+5. Ensure you have an internet connection because Vue and recipe data are loaded online.
+
+
+TASK IMPLEMENTATION
+--------------------------------------------------
+Task 1 – Search Bar:
+- SearchBar is a Vue component with a text input and Search button.
+- v-model captures the ingredient.
+- The form emits a search event when submitted.
+
+Task 2 – Recipe List:
+- RecipeList displays recipes using v-for.
+- Recipe data is fetched from TheMealDB API.
+- Selecting a recipe emits a select event.
+
+Task 3 – Recipe Details:
+- RecipeDetails displays the selected recipe's name, image, ingredients, and instructions.
+- The details API is called when a recipe is selected.
+
+Task 4 – Recipe Finder Layout:
+- The app contains a header, search bar, recipe list, and details section.
+- CSS Grid and media queries make the layout responsive on mobile and desktop.
+
+API USED
+--------------------------------------------------
+Ingredient search:
+https://www.themealdb.com/api/json/v1/1/filter.php?i=chicken
+
+Recipe details:
+https://www.themealdb.com/api/json/v1/1/lookup.php?i=RECIPE_ID
+
+Note: TheMealDB is a public recipe API. Internet access is required.

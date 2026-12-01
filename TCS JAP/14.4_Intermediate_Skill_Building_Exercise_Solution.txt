@@ -1,0 +1,70 @@
+import java.io.*;
+import java.util.*;
+
+public class IntermediateFileHandlingExercise {
+    // Exercise 1: Banking application with a custom exception.
+    static class LowBalanceError extends Exception {
+        LowBalanceError(String message) {
+            super(message);
+        }
+    }
+
+    static int withdraw(int balance, int amount) throws LowBalanceError {
+        int newBalance = balance - amount;
+        if (newBalance < 1000) {
+            throw new LowBalanceError("Withdrawal denied: minimum balance of 1000 must be maintained.");
+        }
+        return newBalance;
+    }
+
+    static void exercise1() {
+        int balance = 5000;
+        int amount = 4500;
+
+        try {
+            int newBalance = withdraw(balance, amount);
+            System.out.println("Withdrawal successful. New balance: " + newBalance);
+        } catch (LowBalanceError e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    // Exercise 2: Batch processing of files.
+    static class EmptyFileError extends Exception {
+        EmptyFileError(String message) {
+            super(message);
+        }
+    }
+
+    static void processFile(String fileName) {
+        try (BufferedReader reader = new BufferedReader(new FileReader(fileName))) {
+            String firstLine = reader.readLine();
+
+            if (firstLine == null) {
+                throw new EmptyFileError(fileName + " is empty");
+            }
+
+            System.out.println(fileName + ": " + firstLine);
+        } catch (FileNotFoundException e) {
+            System.out.println(fileName + " not found");
+        } catch (EmptyFileError e) {
+            System.out.println("Error: " + e.getMessage());
+        } catch (IOException e) {
+            System.out.println("Error reading " + fileName + ": " + e.getMessage());
+        }
+    }
+
+    static void exercise2() {
+        String[] fileNames = {"file1.txt", "file2.txt", "file3.txt"};
+
+        for (String fileName : fileNames) {
+            processFile(fileName);
+        }
+    }
+
+    public static void main(String[] args) {
+        exercise1();
+        System.out.println();
+        exercise2();
+    }
+}

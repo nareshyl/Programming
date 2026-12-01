@@ -1,0 +1,134 @@
+/* Exercise 1: Buddy System Allocator */
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct Node {
+    int size;
+    int state;              /* 0 = free, 1 = split, 2 = allocated */
+    struct Node *left, *right;
+} Node;
+
+Node *createNode(int size) {
+    Node *node = malloc(sizeof(Node));
+    if (!node) {
+        perror("malloc");
+        exit(EXIT_FAILURE);
+    }
+    node->size = size;
+    node->state = 0;
+    node->left = node->right = NULL;
+    return node;
+}
+
+int allocateBlock(Node *node, int request) {
+    if (!node || node->state == 2 || node->size < request)
+        return 0;
+
+    if (node->size == request && node->state == 0) {
+        node->state = 2;
+        printf("Allocated %d KB block\n", request);
+        return 1;
+    }
+
+    if (node->state == 0) {
+        node->state = 1;
+        node->left = createNode(node->size / 2);
+        node->right = createNode(node->size / 2);
+        printf("Split %d KB into two %d KB buddies\n",
+               node->size, node->size / 2);
+    }
+
+    return allocateBlock(node->left, request) ||
+           allocateBlock(node->right, request);
+}
+
+int freeBlock(Node *node, int request) {
+    if (!node)
+        return 0;
+
+    if (node->state == 2 && node->size == request) {
+        node->state = 0;
+        printf("Deallocated %d KB block\n", request);
+        return 1;
+    }
+
+    if (node->state == 1) {
+        if (freeBlock(node->left, request) ||
+            freeBlock(node->right, request)) {
+            if (node->left->state == 0 && node->right->state == 0) {
+                free(node->left);
+                free(node->right);
+                node->left = node->right = NULL;
+                node->state = 0;
+                printf("Merged buddies into %d KB block\n", node->size);
+            }
+            return 1;
+        }
+    }
+    return 0;
+}
+
+void destroyTree(Node *node) {
+    if (!node)
+        return;
+    destroyTree(node->left);
+    destroyTree(node->right);
+    free(node);
+}
+
+int main(void) {
+    Node *root = createNode(512);
+
+    allocateBlock(root, 128);
+    allocateBlock(root, 64);
+
+    freeBlock(root, 64);
+    freeBlock(root, 128);
+
+    destroyTree(root);
+    return 0;
+}
+
+
+/* Exercise 2: Memory-Mapped File using mmap() */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <fcntl.h>
+#include <unistd.h>
+#include <sys/mman.h>
+#include <sys/stat.h>
+
+int main(void) {
+    const char message[] = "Memory-mapped file demonstration.\n";
+    size_t file_size = sizeof(message) - 1;
+
+    int fd = open("data.txt", O_RDWR | O_CREAT, 0644);
+    if (fd == -1) {
+        perror("open");
+        return 1;
+    }
+
+    if (ftruncate(fd, (off_t)file_size) == -1) {
+        perror("ftruncate");
+        close(fd);
+        return 1;
+    }
+
+    char *mapped = mmap(NULL, file_size, PROT_READ | PROT_WRITE,
+                        MAP_SHARED, fd, 0);
+    if (mapped == MAP_FAILED) {
+        perror("mmap");
+        close(fd);
+        return 1;
+    }
+
+    memcpy(mapped, message, file_size);
+    printf("Written through memory mapping: %s", mapped);
+
+    if (munmap(mapped, file_size) == -1)
+        perror("munmap");
+
+    close(fd);
+    return 0;
+}

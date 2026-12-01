@@ -1,0 +1,377 @@
+20.4 INTERMEDIATE SKILL BUILDING EXERCISE
+WEB DEVELOPMENT TOOLS
+Complete Code + Explanation
+
+============================================================
+EXERCISE 1: COUNTDOWN TIMER
+============================================================
+
+File 1: index.html
+------------------
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Countdown Timer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="timer-container">
+        <h1>Countdown Timer</h1>
+        <div id="timer">10:00</div>
+
+        <div class="buttons">
+            <button id="startBtn">Start</button>
+            <button id="pauseBtn">Pause</button>
+            <button id="resetBtn">Reset</button>
+        </div>
+        <p id="message"></p>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
+
+File 2: style.css
+------------------
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #dbeafe, #ede9fe);
+}
+
+.timer-container {
+    background: white;
+    padding: 35px;
+    border-radius: 18px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+    width: min(90%, 420px);
+}
+
+h1 {
+    color: #27364b;
+}
+
+#timer {
+    font-size: 4rem;
+    font-weight: bold;
+    margin: 25px 0;
+    color: #2563eb;
+    font-variant-numeric: tabular-nums;
+}
+
+.buttons {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+#startBtn {
+    background: #16a34a;
+}
+
+#pauseBtn {
+    background: #f59e0b;
+}
+
+#resetBtn {
+    background: #dc2626;
+}
+
+button:hover {
+    opacity: 0.85;
+}
+
+#message {
+    min-height: 24px;
+    color: #475569;
+    font-weight: bold;
+}
+
+
+File 3: script.js
+-----------------
+const timerDisplay = document.getElementById("timer");
+const startBtn = document.getElementById("startBtn");
+const pauseBtn = document.getElementById("pauseBtn");
+const resetBtn = document.getElementById("resetBtn");
+const message = document.getElementById("message");
+
+const initialTime = 10 * 60; // 10 minutes in seconds
+let remainingTime = initialTime;
+let intervalId = null;
+
+function formatTime(seconds) {
+    const minutes = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+
+    return `${String(minutes).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+}
+
+function updateDisplay() {
+    timerDisplay.textContent = formatTime(remainingTime);
+}
+
+function startTimer() {
+    if (intervalId !== null || remainingTime <= 0) {
+        return;
+    }
+
+    message.textContent = "Timer is running...";
+    intervalId = setInterval(() => {
+        remainingTime--;
+        updateDisplay();
+
+        if (remainingTime <= 0) {
+            clearInterval(intervalId);
+            intervalId = null;
+            message.textContent = "Time is up!";
+        }
+    }, 1000);
+}
+
+function pauseTimer() {
+    if (intervalId !== null) {
+        clearInterval(intervalId);
+        intervalId = null;
+        message.textContent = "Timer paused.";
+    }
+}
+
+function resetTimer() {
+    clearInterval(intervalId);
+    intervalId = null;
+    remainingTime = initialTime;
+    updateDisplay();
+    message.textContent = "Timer reset to 10 minutes.";
+}
+
+startBtn.addEventListener("click", startTimer);
+pauseBtn.addEventListener("click", pauseTimer);
+resetBtn.addEventListener("click", resetTimer);
+
+updateDisplay();
+
+
+============================================================
+EXERCISE 2: IMAGE GALLERY WITH LIGHTBOX
+============================================================
+
+File 1: gallery.html
+--------------------
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Gallery with Lightbox</title>
+    <link rel="stylesheet" href="gallery.css">
+</head>
+<body>
+    <main class="container">
+        <h1>Image Gallery</h1>
+        <p>Click any image to view it larger.</p>
+
+        <div class="gallery">
+            <img class="gallery-image"
+                 src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=600&q=80"
+                 alt="Mountain landscape">
+            <img class="gallery-image"
+                 src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=600&q=80"
+                 alt="Lake and mountains">
+            <img class="gallery-image"
+                 src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80"
+                 alt="Forest lake">
+            <img class="gallery-image"
+                 src="https://images.unsplash.com/photo-1469473667103-9c2c5c9f8c2d?auto=format&fit=crop&w=600&q=80"
+                 alt="Nature scenery">
+            <img class="gallery-image"
+                 src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=600&q=80"
+                 alt="Green forest">
+            <img class="gallery-image"
+                 src="https://images.unsplash.com/photo-1472396961693-142e6e269027?auto=format&fit=crop&w=600&q=80"
+                 alt="Wildlife in nature">
+        </div>
+    </main>
+
+    <div id="lightbox" class="lightbox" aria-hidden="true">
+        <button id="closeBtn" class="close-btn" aria-label="Close image">&times;</button>
+        <img id="lightboxImage" class="lightbox-content" alt="Expanded gallery image">
+    </div>
+
+    <script src="gallery.js"></script>
+</body>
+</html>
+
+
+File 2: gallery.css
+-------------------
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+    padding: 30px 20px;
+    text-align: center;
+}
+
+.gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-top: 25px;
+}
+
+.gallery-image {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.gallery-image:hover {
+    transform: scale(1.03);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+}
+
+/* Lightbox overlay */
+.lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(0, 0, 0, 0.9);
+    justify-content: center;
+    align-items: center;
+    padding: 30px;
+}
+
+.lightbox.open {
+    display: flex;
+}
+
+.lightbox-content {
+    max-width: 90%;
+    max-height: 85vh;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+.close-btn {
+    position: absolute;
+    top: 20px;
+    right: 35px;
+    color: white;
+    font-size: 40px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+}
+
+
+File 3: gallery.js
+------------------
+const galleryImages = document.querySelectorAll(".gallery-image");
+const lightbox = document.getElementById("lightbox");
+const lightboxImage = document.getElementById("lightboxImage");
+const closeBtn = document.getElementById("closeBtn");
+
+function openLightbox(image) {
+    lightboxImage.src = image.src;
+    lightboxImage.alt = image.alt;
+    lightbox.classList.add("open");
+    lightbox.setAttribute("aria-hidden", "false");
+}
+
+function closeLightbox() {
+    lightbox.classList.remove("open");
+    lightbox.setAttribute("aria-hidden", "true");
+    lightboxImage.src = "";
+}
+
+galleryImages.forEach((image) => {
+    image.addEventListener("click", () => openLightbox(image));
+});
+
+closeBtn.addEventListener("click", closeLightbox);
+
+lightbox.addEventListener("click", (event) => {
+    if (event.target === lightbox) {
+        closeLightbox();
+    }
+});
+
+document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+        closeLightbox();
+    }
+});
+
+
+============================================================
+HOW TO RUN
+============================================================
+
+Exercise 1:
+1. Create a folder named CountdownTimer.
+2. Create index.html, style.css, and script.js inside it.
+3. Copy each code section into its matching file.
+4. Open index.html in a browser.
+5. Test Start, Pause, and Reset.
+
+Exercise 2:
+1. Create a folder named ImageGallery.
+2. Create gallery.html, gallery.css, and gallery.js inside it.
+3. Copy each code section into its matching file.
+4. Open gallery.html in a browser.
+5. Click a thumbnail to open the lightbox.
+6. Close it using the X button, clicking outside the image, or pressing Escape.
+
+
+============================================================
+EXPLANATION
+============================================================
+
+EXERCISE 1 - COUNTDOWN TIMER
+- JavaScript stores the remaining time in seconds and uses setInterval() to
+  decrease it once every second.
+- formatTime() converts seconds into MM:SS format. Start begins the countdown,
+  Pause stops it, and Reset restores the original 10-minute value.
+
+EXERCISE 2 - IMAGE GALLERY WITH LIGHTBOX
+- CSS Grid creates a responsive thumbnail gallery that adjusts to screen width.
+- JavaScript event listeners detect thumbnail clicks and show the selected image
+  in a full-screen lightbox. The close button, outside click, and Escape key
+  close the modal.

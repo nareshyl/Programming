@@ -1,0 +1,49 @@
+TEST DESIGN TECHNIQUES
+1. Equivalence Partitioning (EP): Divide inputs into valid and invalid classes, such as positive fares, negative fares, valid promo codes, expired promo codes, and present/missing user categories.
+2. Decision Table Testing: Cover combinations of frequent-flyer status, promotional window, and promo-code validity to verify the correct discount decision and precedence.
+
+ASSUMPTIONS FOR TEST CASES
+- Route base fare used in examples: ₹10,000.
+- Frequent-flyer discount: 10%.
+- Promotional-window discount: 15%.
+- Valid promo code discount: 20%, and it overrides normal discounts.
+- If both frequent-flyer and promotional-window eligibility apply, only the higher normal discount (15%) is applied.
+- Tax: 18% on the discounted fare; service fee: ₹100 added after tax.
+- Final fare = discounted fare + 18% tax + ₹100 service fee.
+
+TEST CASES
+
+TC1 — No discount eligibility
+Input: Base fare ₹10,000; non-frequent flyer; outside promotional window; no promo code.
+Expected: Discount ₹0; tax ₹1,800; service fee ₹100; final fare ₹11,900.
+
+TC2 — Frequent flyer discount
+Input: Base fare ₹10,000; frequent flyer; outside promotional window; no promo code.
+Expected: Discount 10% (₹1,000); discounted fare ₹9,000; tax ₹1,620; service fee ₹100; final fare ₹10,720.
+
+TC3 — Promotional-window discount
+Input: Base fare ₹10,000; non-frequent flyer; inside promotional window; no promo code.
+Expected: Discount 15% (₹1,500); discounted fare ₹8,500; tax ₹1,530; service fee ₹100; final fare ₹10,130.
+
+TC4 — Both normal discount conditions apply
+Input: Base fare ₹10,000; frequent flyer; inside promotional window; no promo code.
+Expected: Apply only the higher normal discount of 15% (₹1,500); discounted fare ₹8,500; tax ₹1,530; service fee ₹100; final fare ₹10,130.
+
+TC5 — Valid promo code overrides normal discount
+Input: Base fare ₹10,000; frequent flyer; inside promotional window; valid 20% promo code.
+Expected: Promo code discount 20% (₹2,000) overrides normal discounts; discounted fare ₹8,000; tax ₹1,440; service fee ₹100; final fare ₹9,540.
+
+TC6 — Expired promo code
+Input: Base fare ₹10,000; non-frequent flyer; outside promotional window; expired promo code.
+Expected: Promo code rejected with an appropriate error; no promo discount applied; final fare ₹11,900 (or booking blocked if the system policy requires invalid promo codes to block checkout).
+
+TC7 — Negative base fare (invalid input)
+Input: Base fare −₹1,000; otherwise valid booking details.
+Expected: Validation error for invalid fare; fare calculation must not proceed.
+
+TC8 — Missing user category (invalid input)
+Input: Base fare ₹10,000; user category missing; no promo code.
+Expected: Validation error requesting the user category; fare calculation must not proceed.
+
+JUSTIFICATION
+Equivalence Partitioning efficiently tests representative values from valid and invalid input groups, reducing redundant test cases while checking input validation. Decision Table Testing covers combinations of discount conditions and promo-code precedence, helping detect missed rules, conflicting conditions, and incorrect fare calculations. Together, they provide broad functional and error-handling coverage.

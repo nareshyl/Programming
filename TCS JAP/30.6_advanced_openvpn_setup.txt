@@ -1,0 +1,110 @@
+# Exercise 1: VPN Setup with OpenVPN (Ubuntu Server)
+# Run these commands on the VPN server. Replace SERVER_PUBLIC_IP and CLIENT values.
+
+# 1. Install OpenVPN and Easy-RSA
+sudo apt update
+sudo apt install -y openvpn easy-rsa
+
+# 2. Create a PKI workspace
+make-cadir ~/openvpn-ca
+cd ~/openvpn-ca
+
+# 3. Initialize the PKI and create the Certificate Authority (CA)
+./easyrsa init-pki
+./easyrsa build-ca
+
+# 4. Generate server certificate and key
+./easyrsa gen-req server nopass
+./easyrsa sign-req server server
+
+# 5. Generate Diffie-Hellman parameters and TLS key
+./easyrsa gen-dh
+sudo openvpn --genkey secret ta.key
+
+# 6. Copy server credentials/configuration files
+sudo mkdir -p /etc/openvpn/server
+sudo cp pki/ca.crt pki/issued/server.crt pki/private/server.key pki/dh.pem ta.key /etc/openvpn/server/
+
+# 7. Create the server configuration
+sudo tee /etc/openvpn/server/server.conf > /dev/null <<'EOF'
+port 1194
+proto udp
+dev tun
+ca ca.crt
+cert server.crt
+key server.key
+dh dh.pem
+topology subnet
+server 10.8.0.0 255.255.255.0
+push "redirect-gateway def1"
+push "dhcp-option DNS 1.1.1.1"
+keepalive 10 120
+tls-crypt ta.key
+cipher AES-256-GCM
+auth SHA256
+user nobody
+group nogroup
+persist-key
+persist-tun
+verb 3
+EOF
+
+# 8. Enable IPv4 forwarding
+echo 'net.ipv4.ip_forward=1' | sudo tee /etc/sysctl.d/99-openvpn-forward.conf
+sudo sysctl --system
+
+# 9. Allow the OpenVPN port through UFW (if UFW is enabled)
+sudo ufw allow 1194/udp
+sudo ufw allow OpenSSH
+
+# 10. Start and enable OpenVPN server
+sudo systemctl enable --now openvpn-server@server
+sudo systemctl status openvpn-server@server
+
+# 11. Generate a client certificate and key (in the CA workspace)
+cd ~/openvpn-ca
+./easyrsa gen-req client1 nopass
+./easyrsa sign-req client client1
+
+# 12. Copy client credentials to a secure client folder
+mkdir -p ~/client-configs
+cp pki/ca.crt pki/issued/client1.crt pki/private/client1.key ta.key ~/client-configs/
+
+# 13. Client configuration template: save as client1.ovpn
+# Replace SERVER_PUBLIC_IP with the server's public IP address.
+cat > ~/client-configs/client1.ovpn <<'EOF'
+client
+dev tun
+proto udp
+remote SERVER_PUBLIC_IP 1194
+resolv-retry infinite
+nobind
+persist-key
+persist-tun
+remote-cert-tls server
+cipher AES-256-GCM
+auth SHA256
+verb 3
+
+<ca>
+PASTE ca.crt CONTENT HERE
+</ca>
+<cert>
+PASTE client1.crt CONTENT HERE
+</cert>
+<key>
+PASTE client1.key CONTENT HERE
+</key>
+<tls-crypt>
+PASTE ta.key CONTENT HERE
+</tls-crypt>
+EOF
+
+# 14. On the client machine, install OpenVPN and connect
+sudo apt update
+sudo apt install -y openvpn
+sudo openvpn --config client1.ovpn
+
+# 15. Verify the VPN connection on the client
+ip addr show tun0
+ip route

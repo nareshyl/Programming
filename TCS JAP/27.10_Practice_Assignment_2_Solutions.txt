@@ -1,0 +1,82 @@
+class FirstFit:
+    def __init__(self, blocks):
+        self.blocks = blocks[:]
+        self.allocations = {}
+
+    def allocate(self, process_id, size):
+        for i, block in enumerate(self.blocks):
+            if block >= size:
+                self.blocks[i] -= size
+                self.allocations[process_id] = (i, size)
+                print(f"First Fit: Process {process_id} ({size}) allocated to block {i + 1}")
+                return True
+        print(f"First Fit: Process {process_id} ({size}) could not be allocated")
+        return False
+
+    def deallocate(self, process_id):
+        if process_id in self.allocations:
+            block_index, size = self.allocations.pop(process_id)
+            self.blocks[block_index] += size
+            print(f"First Fit: Process {process_id} deallocated")
+        else:
+            print(f"First Fit: Process {process_id} not found")
+
+    def display(self):
+        print("First Fit remaining blocks:", self.blocks)
+
+
+class BestFit:
+    def __init__(self, blocks):
+        self.blocks = blocks[:]
+        self.allocations = {}
+
+    def allocate(self, process_id, size):
+        candidates = [(block, i) for i, block in enumerate(self.blocks) if block >= size]
+        if not candidates:
+            print(f"Best Fit: Process {process_id} ({size}) could not be allocated")
+            return False
+
+        block_size, index = min(candidates)
+        self.blocks[index] -= size
+        self.allocations[process_id] = (index, size)
+        print(f"Best Fit: Process {process_id} ({size}) allocated to block {index + 1}")
+        return True
+
+    def deallocate(self, process_id):
+        if process_id in self.allocations:
+            block_index, size = self.allocations.pop(process_id)
+            self.blocks[block_index] += size
+            print(f"Best Fit: Process {process_id} deallocated")
+        else:
+            print(f"Best Fit: Process {process_id} not found")
+
+    def display(self):
+        print("Best Fit remaining blocks:", self.blocks)
+
+
+def calculate_internal_fragmentation(blocks, allocations):
+    fragmentation = sum(blocks)
+    print("Remaining free memory:", fragmentation)
+    return fragmentation
+
+
+if __name__ == "__main__":
+    memory_blocks = [100, 500, 200, 300, 600]
+    processes = [(1, 212), (2, 417), (3, 112), (4, 426)]
+
+    first_fit = FirstFit(memory_blocks)
+    best_fit = BestFit(memory_blocks)
+
+    print("\n--- First-Fit Allocation ---")
+    for process_id, size in processes:
+        first_fit.allocate(process_id, size)
+    first_fit.display()
+    first_fit.deallocate(2)
+    first_fit.display()
+
+    print("\n--- Best-Fit Allocation ---")
+    for process_id, size in processes:
+        best_fit.allocate(process_id, size)
+    best_fit.display()
+    best_fit.deallocate(2)
+    best_fit.display()

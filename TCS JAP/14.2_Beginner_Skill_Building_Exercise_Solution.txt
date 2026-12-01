@@ -1,0 +1,52 @@
+import java.io.*;
+import java.util.*;
+
+public class FileHandlingExercise {
+    public static void main(String[] args) {
+        exercise1();
+        exercise2();
+    }
+
+    // Exercise 1: Write a message to a file and read it back.
+    private static void exercise1() {
+        String message = "Welcome to file handling!";
+
+        try (FileWriter writer = new FileWriter("example.txt")) {
+            writer.write(message);
+        } catch (IOException e) {
+            System.out.println("Error writing to example.txt: " + e.getMessage());
+            return;
+        }
+
+        try (BufferedReader reader = new BufferedReader(new FileReader("example.txt"))) {
+            String line;
+            System.out.println("\nExercise 1 - File content:");
+            while ((line = reader.readLine()) != null) {
+                System.out.println(line);
+            }
+        } catch (IOException e) {
+            System.out.println("Error reading example.txt: " + e.getMessage());
+        }
+    }
+
+    // Exercise 2: Read two integers from numbers.txt and divide them.
+    private static void exercise2() {
+        System.out.println("\nExercise 2 - Division:");
+
+        try (Scanner scanner = new Scanner(new File("numbers.txt"))) {
+            int numerator = scanner.nextInt();
+            int denominator = scanner.nextInt();
+
+            int result = numerator / denominator;
+            System.out.println("Result: " + result);
+        } catch (FileNotFoundException e) {
+            System.out.println("Error: numbers.txt was not found.");
+        } catch (ArithmeticException e) {
+            System.out.println("Error: Cannot divide by zero.");
+        } catch (InputMismatchException e) {
+            System.out.println("Error: The file must contain valid integers.");
+        } catch (NoSuchElementException e) {
+            System.out.println("Error: The file must contain two numbers.");
+        }
+    }
+}

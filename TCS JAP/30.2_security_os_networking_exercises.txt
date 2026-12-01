@@ -1,0 +1,52 @@
+# Exercise 1: Password Strength Validator
+
+import string
+
+def validate_password(password):
+    checks = {
+        "Minimum 8 characters": len(password) >= 8,
+        "At least one uppercase letter": any(c.isupper() for c in password),
+        "At least one lowercase letter": any(c.islower() for c in password),
+        "At least one digit": any(c.isdigit() for c in password),
+        "At least one special character": any(c in string.punctuation for c in password)
+    }
+
+    print("\\nPassword Validation:")
+    for criterion, passed in checks.items():
+        print(f"{criterion}: {'PASS' if passed else 'FAIL'}")
+
+    if all(checks.values()):
+        print("\\nPassword is strong.")
+    else:
+        print("\\nPassword is weak.")
+
+password = input("Enter password: ")
+validate_password(password)
+
+
+# Exercise 2: Symmetric Encryption with AES-256
+
+import os
+import hashlib
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+def derive_key(password, salt):
+    return hashlib.pbkdf2_hmac("sha256", password.encode(), salt, 100000, 32)
+
+password = input("Enter encryption password: ")
+message = "Hello, Security!"
+
+salt = os.urandom(16)
+nonce = os.urandom(12)
+key = derive_key(password, salt)
+
+aes = AESGCM(key)
+ciphertext = aes.encrypt(nonce, message.encode(), None)
+
+print("\\nEncrypted message (hex):", ciphertext.hex())
+
+decryption_key = derive_key(password, salt)
+aes_decrypt = AESGCM(decryption_key)
+decrypted_message = aes_decrypt.decrypt(nonce, ciphertext, None)
+
+print("Decrypted message:", decrypted_message.decode())

@@ -1,0 +1,260 @@
+
+import java.util.ArrayList;
+import java.util.Scanner;
+
+// Student Record Management System
+public class StudentRecordSystem {
+
+    static Scanner sc = new Scanner(System.in);
+
+    // ==================================
+    // PROCEDURAL PROGRAMMING
+    // ==================================
+
+    static ArrayList<String[]> records = new ArrayList<>();
+
+    static void proceduralAdd() {
+        System.out.print("Enter Student ID: ");
+        String id = sc.nextLine();
+
+        System.out.print("Enter Student Name: ");
+        String name = sc.nextLine();
+
+        System.out.print("Enter Student Marks: ");
+        String marks = sc.nextLine();
+
+        records.add(new String[]{id, name, marks});
+        System.out.println("Student added successfully!");
+    }
+
+    static void proceduralDisplay() {
+        if (records.isEmpty()) {
+            System.out.println("No student records found.");
+            return;
+        }
+
+        for (String[] s : records) {
+            System.out.println("ID: " + s[0]
+                    + " | Name: " + s[1]
+                    + " | Marks: " + s[2]);
+        }
+    }
+
+    static void proceduralUpdate() {
+        System.out.print("Enter Student ID to update: ");
+        String id = sc.nextLine();
+
+        for (String[] s : records) {
+            if (s[0].equals(id)) {
+                System.out.print("Enter New Name: ");
+                s[1] = sc.nextLine();
+
+                System.out.print("Enter New Marks: ");
+                s[2] = sc.nextLine();
+
+                System.out.println("Record updated successfully!");
+                return;
+            }
+        }
+
+        System.out.println("Student not found!");
+    }
+
+    static void proceduralDelete() {
+        System.out.print("Enter Student ID to delete: ");
+        String id = sc.nextLine();
+
+        for (int i = 0; i < records.size(); i++) {
+            if (records.get(i)[0].equals(id)) {
+                records.remove(i);
+                System.out.println("Record deleted successfully!");
+                return;
+            }
+        }
+
+        System.out.println("Student not found!");
+    }
+
+    // ==================================
+    // OBJECT-ORIENTED PROGRAMMING
+    // ==================================
+
+    static class Student {
+        private String id;
+        private String name;
+        private String marks;
+
+        Student(String id, String name, String marks) {
+            this.id = id;
+            this.name = name;
+            this.marks = marks;
+        }
+
+        public String getId() {
+            return id;
+        }
+
+        public void update(String name, String marks) {
+            this.name = name;
+            this.marks = marks;
+        }
+
+        public void display() {
+            System.out.println("ID: " + id
+                    + " | Name: " + name
+                    + " | Marks: " + marks);
+        }
+    }
+
+    static class RecordManager {
+        private ArrayList<Student> students = new ArrayList<>();
+
+        public void addStudent(Student s) {
+            students.add(s);
+            System.out.println("Student added successfully!");
+        }
+
+        public void displayStudents() {
+            if (students.isEmpty()) {
+                System.out.println("No student records found.");
+                return;
+            }
+
+            for (Student s : students) {
+                s.display();
+            }
+        }
+
+        public void updateStudent(String id, String name,
+                                  String marks) {
+            for (Student s : students) {
+                if (s.getId().equals(id)) {
+                    s.update(name, marks);
+                    System.out.println("Record updated successfully!");
+                    return;
+                }
+            }
+
+            System.out.println("Student not found!");
+        }
+
+        public void deleteStudent(String id) {
+            boolean removed = students.removeIf(
+                    s -> s.getId().equals(id));
+
+            if (removed) {
+                System.out.println("Record deleted successfully!");
+            } else {
+                System.out.println("Student not found!");
+            }
+        }
+    }
+
+    // ==================================
+    // MAIN METHOD
+    // ==================================
+
+    public static void main(String[] args) {
+
+        RecordManager manager = new RecordManager();
+
+        while (true) {
+            System.out.println("\n===== STUDENT RECORD SYSTEM =====");
+            System.out.println("1. Procedural Programming");
+            System.out.println("2. Object-Oriented Programming");
+            System.out.println("3. Exit");
+
+            System.out.print("Choose an option: ");
+            int choice = Integer.parseInt(sc.nextLine());
+
+            if (choice == 3) {
+                System.out.println("Thank you!");
+                break;
+            }
+
+            if (choice != 1 && choice != 2) {
+                System.out.println("Invalid choice!");
+                continue;
+            }
+
+            while (true) {
+                System.out.println("\n1. Add Student");
+                System.out.println("2. Display Students");
+                System.out.println("3. Update Student");
+                System.out.println("4. Delete Student");
+                System.out.println("5. Back to Main Menu");
+
+                System.out.print("Enter your choice: ");
+                int operation = Integer.parseInt(sc.nextLine());
+
+                if (operation == 5) {
+                    break;
+                }
+
+                if (choice == 1) {
+                    switch (operation) {
+                        case 1:
+                            proceduralAdd();
+                            break;
+                        case 2:
+                            proceduralDisplay();
+                            break;
+                        case 3:
+                            proceduralUpdate();
+                            break;
+                        case 4:
+                            proceduralDelete();
+                            break;
+                        default:
+                            System.out.println("Invalid choice!");
+                    }
+                } else {
+                    switch (operation) {
+                        case 1:
+                            System.out.print("Enter Student ID: ");
+                            String id = sc.nextLine();
+
+                            System.out.print("Enter Student Name: ");
+                            String name = sc.nextLine();
+
+                            System.out.print("Enter Marks: ");
+                            String marks = sc.nextLine();
+
+                            manager.addStudent(
+                                    new Student(id, name, marks));
+                            break;
+
+                        case 2:
+                            manager.displayStudents();
+                            break;
+
+                        case 3:
+                            System.out.print("Enter Student ID: ");
+                            id = sc.nextLine();
+
+                            System.out.print("Enter New Name: ");
+                            name = sc.nextLine();
+
+                            System.out.print("Enter New Marks: ");
+                            marks = sc.nextLine();
+
+                            manager.updateStudent(id, name, marks);
+                            break;
+
+                        case 4:
+                            System.out.print("Enter Student ID: ");
+                            id = sc.nextLine();
+
+                            manager.deleteStudent(id);
+                            break;
+
+                        default:
+                            System.out.println("Invalid choice!");
+                    }
+                }
+            }
+        }
+
+        sc.close();
+    }
+}

@@ -1,0 +1,32 @@
+34.2 Beginner Skill Building Exercise - Answers
+
+Exercise 1: Three Critical Components of a Test Strategy
+
+1. Testing Scope and Objectives
+Purpose: Defines what features and requirements will be tested, what is excluded, and the goals of testing.
+Contribution: Keeps testing aligned with project requirements and ensures important banking functions such as login, fund transfers, and balance checking are covered.
+
+2. Testing Approach and Types
+Purpose: Specifies testing methods, levels, and techniques, such as unit, integration, system, security, performance, and acceptance testing.
+Contribution: Provides a consistent, structured process to identify defects and verify that the banking application is reliable, secure, and functional.
+
+3. Resources, Schedule, and Responsibilities
+Purpose: Identifies the testing team, tools, test environments, timelines, and responsibilities.
+Contribution: Ensures adequate resources and coordination, helping testing activities complete efficiently within the project schedule.
+
+Exercise 2: Unit Testing vs Integration Testing
+
+Unit Testing:
+- Purpose: Verifies an individual function or component works correctly in isolation.
+- Scope: A small unit of code, such as a function, method, or module.
+- Execution: Usually performed by developers using test cases and mocks/stubs for dependencies.
+- Food delivery example: Test the function that calculates the total price of an order, including item prices, tax, and delivery fee.
+
+Integration Testing:
+- Purpose: Verifies that multiple components work correctly together and exchange data properly.
+- Scope: Interactions between modules or services.
+- Execution: Conducted after individual components have been tested, using integrated modules and their interfaces.
+- Food delivery example: Test whether the order module correctly sends order details to the payment service, receives payment confirmation, and updates the order status.
+
+Conclusion:
+Unit testing checks individual components, while integration testing checks communication and interactions between components. Both help detect defects early and improve the overall quality of the food delivery application.

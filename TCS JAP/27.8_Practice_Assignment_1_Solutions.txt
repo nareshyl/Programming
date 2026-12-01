@@ -1,0 +1,52 @@
+from collections import OrderedDict
+
+class LRUCache:
+    """Simulates an LRU page replacement cache."""
+    def __init__(self, capacity):
+        if capacity <= 0:
+            raise ValueError("Capacity must be positive.")
+        self.capacity = capacity
+        self.pages = OrderedDict()
+        self.page_faults = 0
+
+    def access_page(self, page):
+        if page in self.pages:
+            self.pages.move_to_end(page)
+            print(f"Page {page}: HIT | Frames: {list(self.pages.keys())}")
+            return False
+
+        self.page_faults += 1
+        if len(self.pages) >= self.capacity:
+            removed_page, _ = self.pages.popitem(last=False)
+            print(f"Page {page}: FAULT | Replaced page {removed_page}")
+        else:
+            print(f"Page {page}: FAULT | Loaded into free frame")
+
+        self.pages[page] = True
+        print(f"Frames: {list(self.pages.keys())}")
+        return True
+
+
+class DemandPaging:
+    """Loads pages only when requested and uses LRU on page faults."""
+    def __init__(self, frame_count):
+        self.lru_cache = LRUCache(frame_count)
+
+    def access_page(self, page):
+        print(f"Accessing page {page}")
+        self.lru_cache.access_page(page)
+
+    def run(self, reference_string):
+        for page in reference_string:
+            self.access_page(page)
+
+        print("\nTotal page faults:", self.lru_cache.page_faults)
+        print("Pages currently in memory:", list(self.lru_cache.pages.keys()))
+
+
+if __name__ == "__main__":
+    reference_string = [2, 3, 2, 1, 5, 2, 4, 5, 3, 2, 5]
+    frame_count = 3
+
+    paging = DemandPaging(frame_count)
+    paging.run(reference_string)

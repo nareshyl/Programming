@@ -1,0 +1,108 @@
+import logging
+import re
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+import os
+
+# Configure logging
+logging.basicConfig(
+    filename="network_security.log",
+    level=logging.INFO,
+    format="%(asctime)s - %(levelname)s - %(message)s"
+)
+
+
+# 1. Firewall Implementation
+def firewall_rule(source_ip, destination_port, protocol):
+    allowed_rules = [
+        ("192.168.1.0/24", 22, "tcp"),
+        ("0.0.0.0/0", 443, "tcp"),
+        ("0.0.0.0/0", 80, "tcp")
+    ]
+
+    # Simple demonstration rule matching
+    if destination_port in (80, 443) and protocol.lower() == "tcp":
+        logging.info("Firewall ALLOW: %s -> port %s (%s)",
+                     source_ip, destination_port, protocol)
+        return "ALLOW"
+
+    if destination_port == 22 and protocol.lower() == "tcp" and source_ip.startswith("192.168.1."):
+        logging.info("Firewall ALLOW SSH: %s", source_ip)
+        return "ALLOW"
+
+    logging.warning("Firewall BLOCK: %s -> port %s (%s)",
+                    source_ip, destination_port, protocol)
+    return "BLOCK"
+
+
+# 2. Symmetric Encryption and Decryption
+def encrypt_message(message, password):
+    salt = os.urandom(16)
+    nonce = os.urandom(12)
+    key = __import__("hashlib").pbkdf2_hmac(
+        "sha256", password.encode(), salt, 200000, 32
+    )
+    ciphertext = AESGCM(key).encrypt(nonce, message.encode(), None)
+    return salt, nonce, ciphertext
+
+
+def decrypt_message(salt, nonce, ciphertext, password):
+    key = __import__("hashlib").pbkdf2_hmac(
+        "sha256", password.encode(), salt, 200000, 32
+    )
+    plaintext = AESGCM(key).decrypt(nonce, ciphertext, None)
+    return plaintext.decode()
+
+
+# 3. Intrusion Detection
+def detect_intrusion(log_entry):
+    suspicious_patterns = [
+        r"failed login",
+        r"unauthorized access",
+        r"multiple login attempts",
+        r"port scan",
+        r"malicious payload"
+    ]
+
+    for pattern in suspicious_patterns:
+        if re.search(pattern, log_entry, re.IGNORECASE):
+            logging.warning("INTRUSION DETECTED: %s", log_entry)
+            return True
+
+    logging.info("Normal activity: %s", log_entry)
+    return False
+
+
+# Main demonstration
+if __name__ == "__main__":
+    print("=== Firewall Simulation ===")
+    tests = [
+        ("192.168.1.10", 22, "tcp"),
+        ("10.0.0.5", 443, "tcp"),
+        ("203.0.113.7", 23, "tcp")
+    ]
+
+    for source_ip, port, protocol in tests:
+        print(f"{source_ip}:{port}/{protocol} -> "
+              f"{firewall_rule(source_ip, port, protocol)}")
+
+    print("\n=== Encryption Demonstration ===")
+    message = "Confidential network data"
+    password = input("Enter encryption password: ")
+    salt, nonce, ciphertext = encrypt_message(message, password)
+    print("Encrypted (hex):", ciphertext.hex())
+    recovered = decrypt_message(salt, nonce, ciphertext, password)
+    print("Decrypted:", recovered)
+
+    print("\n=== Intrusion Detection ===")
+    sample_logs = [
+        "User logged in successfully",
+        "Failed login from unknown user",
+        "Multiple login attempts detected",
+        "Unauthorized access attempt"
+    ]
+
+    for entry in sample_logs:
+        if detect_intrusion(entry):
+            print("ALERT:", entry)
+        else:
+            print("OK:", entry)

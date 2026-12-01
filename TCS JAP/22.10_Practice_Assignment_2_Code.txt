@@ -1,0 +1,127 @@
+-- Practice Assignment II: Snowflake Schema Design
+-- Dimension tables with UNKNOWN (-1) and NULL (0) default records
+
+CREATE TABLE DimFeed (
+    FeedKey INT PRIMARY KEY,
+    FeedId VARCHAR(50),
+    FeedName VARCHAR(100)
+);
+INSERT INTO DimFeed VALUES (-1, 'UNKNOWN', 'Unknown Feed'), (0, NULL, 'NULL Feed');
+
+CREATE TABLE DimDate (
+    DateKey INT PRIMARY KEY,
+    FullDate DATE,
+    YearNum INT,
+    MonthNum INT,
+    DayNum INT
+);
+INSERT INTO DimDate VALUES (-1, NULL, NULL, NULL, NULL), (0, NULL, NULL, NULL, NULL);
+
+CREATE TABLE DimExchange (
+    ExchangeKey INT PRIMARY KEY,
+    ExchangeId VARCHAR(50),
+    ExchangeName VARCHAR(100)
+);
+INSERT INTO DimExchange VALUES (-1, 'UNKNOWN', 'Unknown Exchange'), (0, NULL, 'NULL Exchange');
+
+CREATE TABLE DimPriceType (
+    PriceTypeKey INT PRIMARY KEY,
+    PriceTypeId VARCHAR(50),
+    PriceTypeName VARCHAR(100)
+);
+INSERT INTO DimPriceType VALUES (-1, 'UNKNOWN', 'Unknown Price Type'), (0, NULL, 'NULL Price Type');
+
+CREATE TABLE DimSecurity (
+    SecurityKey INT PRIMARY KEY,
+    SecurityId VARCHAR(50),
+    SecurityName VARCHAR(100)
+);
+INSERT INTO DimSecurity VALUES (-1, 'UNKNOWN', 'Unknown Security'), (0, NULL, 'NULL Security');
+
+-- Snowflaked sub-dimensions
+CREATE TABLE DimSourceFeed (
+    SourceFeedKey INT PRIMARY KEY,
+    SourceFeedId VARCHAR(50),
+    FeedKey INT,
+    FOREIGN KEY (FeedKey) REFERENCES DimFeed(FeedKey)
+);
+
+CREATE TABLE DimVendor (
+    VendorKey INT PRIMARY KEY,
+    VendorId VARCHAR(50),
+    SourceFeedKey INT,
+    FOREIGN KEY (SourceFeedKey) REFERENCES DimSourceFeed(SourceFeedKey)
+);
+
+CREATE TABLE DimIssue (
+    IssueKey INT PRIMARY KEY,
+    IssueId VARCHAR(50),
+    SecurityKey INT,
+    FOREIGN KEY (SecurityKey) REFERENCES DimSecurity(SecurityKey)
+);
+
+-- Fact table (RowId is auto-generated surrogate key)
+CREATE TABLE FactPricing (
+    RowId BIGINT AUTO_INCREMENT PRIMARY KEY,
+    VendorKey INT,
+    FeedKey INT,
+    SourceFeedKey INT,
+    DateKey INT,
+    ExchangeKey INT,
+    PriceTypeKey INT,
+    SecurityKey INT,
+    IssueKey INT,
+    Price DECIMAL(18,6),
+    FOREIGN KEY (VendorKey) REFERENCES DimVendor(VendorKey),
+    FOREIGN KEY (FeedKey) REFERENCES DimFeed(FeedKey),
+    FOREIGN KEY (SourceFeedKey) REFERENCES DimSourceFeed(SourceFeedKey),
+    FOREIGN KEY (DateKey) REFERENCES DimDate(DateKey),
+    FOREIGN KEY (ExchangeKey) REFERENCES DimExchange(ExchangeKey),
+    FOREIGN KEY (PriceTypeKey) REFERENCES DimPriceType(PriceTypeKey),
+    FOREIGN KEY (SecurityKey) REFERENCES DimSecurity(SecurityKey),
+    FOREIGN KEY (IssueKey) REFERENCES DimIssue(IssueKey)
+);
+
+-- Example dimension records
+INSERT INTO DimFeed VALUES (1, 'F001', 'Feed 1');
+INSERT INTO DimDate VALUES (20250601, '2025-06-01', 2025, 6, 1);
+INSERT INTO DimExchange VALUES (1, 'EX001', 'Exchange 1');
+INSERT INTO DimPriceType VALUES (1, 'PT001', 'Price Type 1');
+INSERT INTO DimSecurity VALUES (1, 'SEC001', 'Security 1');
+INSERT INTO DimSourceFeed VALUES (1, 'SF001', 1);
+INSERT INTO DimVendor VALUES (1, 'V001', 1);
+INSERT INTO DimIssue VALUES (1, 'I001', 1);
+
+-- Example fact record
+INSERT INTO FactPricing
+(VendorKey, FeedKey, SourceFeedKey, DateKey, ExchangeKey,
+ PriceTypeKey, SecurityKey, IssueKey, Price)
+VALUES
+(1, 1, 1, 20250601, 1, 1, 1, 1, 125.500000);
+
+-- Query pricing fact with related dimensions
+SELECT
+    f.RowId,
+    v.VendorId,
+    sf.SourceFeedId,
+    fd.FeedId,
+    d.FullDate,
+    e.ExchangeName,
+    pt.PriceTypeName,
+    s.SecurityName,
+    i.IssueId,
+    f.Price
+FROM FactPricing f
+LEFT JOIN DimVendor v ON f.VendorKey = v.VendorKey
+LEFT JOIN DimSourceFeed sf ON f.SourceFeedKey = sf.SourceFeedKey
+LEFT JOIN DimFeed fd ON f.FeedKey = fd.FeedKey
+LEFT JOIN DimDate d ON f.DateKey = d.DateKey
+LEFT JOIN DimExchange e ON f.ExchangeKey = e.ExchangeKey
+LEFT JOIN DimPriceType pt ON f.PriceTypeKey = pt.PriceTypeKey
+LEFT JOIN DimSecurity s ON f.SecurityKey = s.SecurityKey
+LEFT JOIN DimIssue i ON f.IssueKey = i.IssueKey;
+
+-- Disable foreign key checks during ETL (MySQL)
+SET FOREIGN_KEY_CHECKS = 0;
+-- ETL loading statements go here
+SET FOREIGN_KEY_CHECKS = 1;

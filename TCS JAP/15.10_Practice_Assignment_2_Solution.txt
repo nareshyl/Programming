@@ -1,0 +1,55 @@
+from typing import Generic, TypeVar
+
+T = TypeVar("T")
+
+class GenericSet(Generic[T]):
+    def __init__(self):
+        self._items = set()
+
+    def add(self, item: T) -> None:
+        self._items.add(item)
+
+    def remove(self, item: T) -> bool:
+        if item not in self._items:
+            print(f"Error: {item} does not exist in the set.")
+            return False
+        self._items.remove(item)
+        return True
+
+    def contains(self, item: T) -> bool:
+        return item in self._items
+
+    def display(self) -> None:
+        print(self._items)
+
+
+def main():
+    int_set = GenericSet[int]()
+    int_set.add(10)
+    int_set.add(20)
+    int_set.add(10)
+    print("Integer set:", end=" ")
+    int_set.display()
+    print("Contains 20?", int_set.contains(20))
+    int_set.remove(10)
+    print("After removing 10:", end=" ")
+    int_set.display()
+
+    string_set = GenericSet[str]()
+    string_set.add("Python")
+    string_set.add("Generics")
+    print("String set:", end=" ")
+    string_set.display()
+
+    float_set = GenericSet[float]()
+    float_set.add(2.5)
+    float_set.add(3.14)
+    print("Float set:", end=" ")
+    float_set.display()
+
+    string_set.remove("Java")
+    print("Contains Java?", string_set.contains("Java"))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,145 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Parallax Scrolling Effect</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            color: white;
+        }
+
+        /* First parallax section */
+        .parallax {
+            background-image: url(
+                "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee"
+            );
+
+            min-height: 500px;
+            background-attachment: fixed;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* Content overlay */
+        .overlay {
+            background-color: rgba(0, 0, 0, 0.6);
+            padding: 40px;
+            text-align: center;
+            border-radius: 12px;
+            max-width: 600px;
+            margin: 20px;
+        }
+
+        .overlay h1 {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+
+        .overlay p {
+            font-size: 18px;
+            line-height: 1.6;
+        }
+
+        /* Normal scrolling content */
+        .content {
+            background-color: #222;
+            padding: 80px 30px;
+            text-align: center;
+            line-height: 1.8;
+        }
+
+        .content h2 {
+            margin-bottom: 20px;
+            color: #00d4ff;
+        }
+
+        /* Second parallax section */
+        .parallax2 {
+            background-image: url(
+                "https://images.unsplash.com/photo-1470770841072-f978cf4d019e"
+            );
+
+            min-height: 400px;
+            background-attachment: fixed;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Mobile support */
+        @media (max-width: 768px) {
+            .parallax,
+            .parallax2 {
+                background-attachment: scroll;
+            }
+
+            .overlay h1 {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <section class="parallax">
+        <div class="overlay">
+            <h1>Welcome to Nature</h1>
+            <p>
+                Experience the beauty of nature
+                with stunning parallax scrolling effects.
+            </p>
+        </div>
+    </section>
+
+    <section class="content">
+        <h2>About Parallax Scrolling</h2>
+
+        <p>
+            Parallax scrolling is a web design technique
+            where background images move at a different
+            speed compared to foreground content.
+
+            It creates a beautiful depth effect and
+            improves the visual experience of websites.
+        </p>
+    </section>
+
+    <section class="parallax2">
+        <div class="overlay">
+            <h1>Explore the World</h1>
+            <p>
+                Discover beautiful landscapes
+                and amazing destinations.
+            </p>
+        </div>
+    </section>
+
+    <section class="content">
+        <h2>Thank You!</h2>
+        <p>Thanks for exploring our parallax website.</p>
+    </section>
+
+</body>
+</html>

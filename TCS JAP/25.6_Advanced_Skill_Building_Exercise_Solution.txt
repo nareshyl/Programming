@@ -1,0 +1,88 @@
+Option Explicit
+
+' ADVANCED EXERCISE: DYNAMIC DASHBOARD WITH PIVOTTABLES AND SLICERS
+' Run this macro in Excel. It creates a sample dataset, PivotTable,
+' PivotChart, KPI cells, and Year/Region slicers.
+
+Sub CreateDynamicSalesDashboard()
+    Dim wsData As Worksheet, wsDash As Worksheet
+    Dim pc As PivotCache, pt As PivotTable
+    Dim dataRange As Range
+    Dim scYear As SlicerCache, scRegion As SlicerCache
+    Dim ch As ChartObject
+    Dim i As Long
+
+    Application.ScreenUpdating = False
+    Application.DisplayAlerts = False
+
+    On Error Resume Next
+    Worksheets("SalesData").Delete
+    Worksheets("Dashboard").Delete
+    On Error GoTo 0
+
+    Application.DisplayAlerts = True
+
+    Set wsData = Worksheets.Add
+    wsData.Name = "SalesData"
+
+    wsData.Range("A1:F1").Value = Array("Year", "Region", "Product", "Category", "Sales", "Profit")
+    wsData.Range("A2:F6").Value = Array( _
+        Array(2023, "East", "Alpha", "Gadgets", 1200, 300), _
+        Array(2023, "West", "Beta", "Gadgets", 950, 220), _
+        Array(2024, "East", "Gamma", "Devices", 1800, 450), _
+        Array(2024, "North", "Delta", "Devices", 1100, 200), _
+        Array(2025, "South", "Alpha", "Gadgets", 1300, 310))
+
+    wsData.Columns("A:F").AutoFit
+    Set dataRange = wsData.Range("A1:F6")
+
+    Set wsDash = Worksheets.Add(After:=wsData)
+    wsDash.Name = "Dashboard"
+    wsDash.Range("A1").Value = "SALES DASHBOARD"
+    wsDash.Range("A1").Font.Size = 20
+    wsDash.Range("A1").Font.Bold = True
+
+    ' KPI totals from the sample data
+    wsDash.Range("A3").Value = "Total Sales"
+    wsDash.Range("B3").Formula = "=SUM(SalesData!E2:E6)"
+    wsDash.Range("D3").Value = "Total Profit"
+    wsDash.Range("E3").Formula = "=SUM(SalesData!F2:F6)"
+    wsDash.Range("A3:E3").Font.Bold = True
+    wsDash.Range("B3,E3").NumberFormat = "#,##0"
+
+    Set pc = ThisWorkbook.PivotCaches.Create(SourceType:=xlDatabase, SourceData:=dataRange)
+    Set pt = pc.CreatePivotTable(TableDestination:=wsDash.Range("A6"), TableName:="SalesPivot")
+
+    With pt
+        .PivotFields("Region").Orientation = xlRowField
+        .PivotFields("Region").Position = 1
+        .PivotFields("Year").Orientation = xlColumnField
+        .PivotFields("Year").Position = 1
+        .AddDataField .PivotFields("Sales"), "Total Sales", xlSum
+        .AddDataField .PivotFields("Profit"), "Total Profit", xlSum
+    End With
+
+    ' PivotChart
+    Set ch = wsDash.ChartObjects.Add(Left:=360, Top:=120, Width:=520, Height:=320)
+    ch.Chart.SetSourceData Source:=pt.TableRange1
+    ch.Chart.ChartType = xlColumnClustered
+    ch.Chart.HasTitle = True
+    ch.Chart.ChartTitle.Text = "Sales and Profit by Region and Year"
+
+    ' Add slicers (Excel versions supporting slicers for PivotTables)
+    On Error Resume Next
+    Set scYear = ThisWorkbook.SlicerCaches.Add2(pt, "Year")
+    If scYear Is Nothing Then Set scYear = ThisWorkbook.SlicerCaches.Add(pt, "Year")
+    scYear.Slicers.Add wsDash, , "YearSlicer", "Year", 20, 120, 150, 180
+
+    Set scRegion = ThisWorkbook.SlicerCaches.Add2(pt, "Region")
+    If scRegion Is Nothing Then Set scRegion = ThisWorkbook.SlicerCaches.Add(pt, "Region")
+    scRegion.Slicers.Add wsDash, , "RegionSlicer", "Region", 190, 120, 150, 180
+    On Error GoTo 0
+
+    wsDash.Columns("A:E").AutoFit
+    wsDash.Activate
+    Application.ScreenUpdating = True
+
+    MsgBox "Dashboard created! Use the Year and Region slicers to filter the PivotTable and chart.", vbInformation
+End Sub

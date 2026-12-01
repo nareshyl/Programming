@@ -1,0 +1,286 @@
+18.4 INTERMEDIATE SKILL BUILDING EXERCISE MODULE: WEB TECHNOLOGY TOPIC:
+INTRODUCTION TO BOOTSTRAP
+
+
+
+============================================================ EXERCISE 1:
+BUILD A RESPONSIVE PRICING CARD SECTION
+============================================================
+
+
+
+<!DOCTYPE html>
+Responsive Pricing Cards
+
+            <div class="text-center mb-5">
+                <h1 class="fw-bold">Choose Your Plan</h1>
+                <p class="text-muted">
+                    Select a pricing plan that suits your needs.
+                </p>
+            </div>
+
+            <!--
+                Bootstrap grid:
+                col-12: one card per row on extra-small screens
+                col-md-6: two cards per row on medium screens
+                col-lg-4: three cards per row on large screens
+            -->
+            <div class="row g-4">
+
+                <!-- Basic Plan -->
+                <div class="col-12 col-md-6 col-lg-4">
+                    <div class="card pricing-card shadow-sm text-center">
+                        <div class="card-header">
+                            <h3 class="fw-bold">Basic</h3>
+                        </div>
+
+                        <div class="card-body">
+                            <div class="price">
+                                ₹199 <small>/ month</small>
+                            </div>
+
+                            <p class="text-muted mt-2">
+                                Perfect for beginners.
+                            </p>
+
+                            <hr>
+
+                            <ul class="feature-list">
+                                <li>1 User</li>
+                                <li>5 GB Storage</li>
+                                <li>Email Support</li>
+                                <li>Basic Features</li>
+                            </ul>
+
+                            <a href="#signup" class="btn btn-outline-primary w-100 mt-3">
+                                Sign Up
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Standard Plan -->
+                <div class="col-12 col-md-6 col-lg-4">
+                    <div class="card pricing-card featured-card shadow text-center">
+                        <div class="card-header">
+                            <span class="badge bg-primary mb-2">Most Popular</span>
+                            <h3 class="fw-bold">Standard</h3>
+                        </div>
+
+                        <div class="card-body">
+                            <div class="price">
+                                ₹499 <small>/ month</small>
+                            </div>
+
+                            <p class="text-muted mt-2">
+                                Great for growing teams.
+                            </p>
+
+                            <hr>
+
+                            <ul class="feature-list">
+                                <li>5 Users</li>
+                                <li>50 GB Storage</li>
+                                <li>Priority Email Support</li>
+                                <li>Advanced Features</li>
+                            </ul>
+
+                            <a href="#signup" class="btn btn-primary w-100 mt-3">
+                                Sign Up
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Premium Plan -->
+                <div class="col-12 col-md-6 col-lg-4">
+                    <div class="card pricing-card shadow-sm text-center">
+                        <div class="card-header">
+                            <h3 class="fw-bold">Premium</h3>
+                        </div>
+
+                        <div class="card-body">
+                            <div class="price">
+                                ₹999 <small>/ month</small>
+                            </div>
+
+                            <p class="text-muted mt-2">
+                                Best for professionals.
+                            </p>
+
+                            <hr>
+
+                            <ul class="feature-list">
+                                <li>Unlimited Users</li>
+                                <li>200 GB Storage</li>
+                                <li>24/7 Support</li>
+                                <li>All Premium Features</li>
+                            </ul>
+
+                            <a href="#signup" class="btn btn-outline-primary w-100 mt-3">
+                                Sign Up
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Bootstrap 5 JavaScript Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+============================================================ EXERCISE 2:
+CREATE A FORM WITH VALIDATION STATES
+============================================================
+
+Save this code as: exercise2_contact_form.html
+
+<!DOCTYPE html>
+Contact Form with Validation
+
+            <div class="row justify-content-center">
+                <div class="col-12 col-md-8 col-lg-6">
+
+                    <div class="card contact-card shadow">
+                        <div class="card-body p-4 p-md-5">
+
+                            <h2 class="text-center fw-bold mb-2">
+                                Contact Us
+                            </h2>
+
+                            <p class="text-center text-muted mb-4">
+                                Fill in the form and send us a message.
+                            </p>
+
+                            <!-- novalidate lets Bootstrap display its validation states -->
+                            <form class="needs-validation" id="contactForm" novalidate>
+
+                                <!-- Name -->
+                                <div class="mb-3">
+                                    <label for="name" class="form-label">
+                                        Full Name
+                                    </label>
+
+                                    <input
+                                        type="text"
+                                        class="form-control"
+                                        id="name"
+                                        name="name"
+                                        placeholder="Enter your name"
+                                        minlength="2"
+                                        required>
+
+                                    <div class="valid-feedback">
+                                        Looks good!
+                                    </div>
+
+                                    <div class="invalid-feedback">
+                                        Please enter your name (at least 2 characters).
+                                    </div>
+                                </div>
+
+                                <!-- Email -->
+                                <div class="mb-3">
+                                    <label for="email" class="form-label">
+                                        Email Address
+                                    </label>
+
+                                    <input
+                                        type="email"
+                                        class="form-control"
+                                        id="email"
+                                        name="email"
+                                        placeholder="name@example.com"
+                                        required>
+
+                                    <div class="valid-feedback">
+                                        Email address looks good!
+                                    </div>
+
+                                    <div class="invalid-feedback">
+                                        Please enter a valid email address.
+                                    </div>
+                                </div>
+
+                                <!-- Message -->
+                                <div class="mb-3">
+                                    <label for="message" class="form-label">
+                                        Message
+                                    </label>
+
+                                    <textarea
+                                        class="form-control"
+                                        id="message"
+                                        name="message"
+                                        rows="5"
+                                        placeholder="Write your message here..."
+                                        minlength="10"
+                                        required></textarea>
+
+                                    <div class="valid-feedback">
+                                        Message looks good!
+                                    </div>
+
+                                    <div class="invalid-feedback">
+                                        Please enter a message of at least 10 characters.
+                                    </div>
+                                </div>
+
+                                <!-- Submit -->
+                                <button type="submit" class="btn btn-primary w-100">
+                                    Send Message
+                                </button>
+
+                                <div id="successMessage"
+                                     class="alert alert-success mt-3 d-none"
+                                     role="alert">
+                                    Your form has been validated successfully!
+                                </div>
+
+                            </form>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Bootstrap 5 JavaScript Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Select the contact form
+        const form = document.getElementById("contactForm");
+        const successMessage = document.getElementById("successMessage");
+
+        // Run validation when the user submits the form
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+
+            // Add Bootstrap's was-validated class
+            form.classList.add("was-validated");
+
+            // Check whether all fields are valid
+            if (form.checkValidity()) {
+                successMessage.classList.remove("d-none");
+
+                // Clear the form after successful validation
+                form.reset();
+
+                // Remove validation styles after resetting
+                form.classList.remove("was-validated");
+            } else {
+                successMessage.classList.add("d-none");
+            }
+        });
+
+        // Hide the success message when the user starts editing again
+        form.addEventListener("input", function () {
+            successMessage.classList.add("d-none");
+        });
+    </script>
+

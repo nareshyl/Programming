@@ -1,0 +1,13 @@
+Exercise 1
+
+Relying only on post-development testing is insufficient for a School Management System because errors may be discovered late, when fixing them is more expensive and can affect several modules. For example, an incorrect student admission data structure may later cause attendance, examination, and fee records to be linked incorrectly. Late detection can increase rework, delay delivery, and reduce customer satisfaction. Testing should therefore be embedded throughout the SDLC.
+
+1. Requirement Analysis: Review requirements and check that they are clear, complete, and testable. Example: confirm the rules for attendance calculation, fee deadlines, and grading.
+2. Design: Review architecture, database design, and module interactions. Example: verify that student IDs correctly connect admission, attendance, grades, and fee records.
+3. Development: Perform code reviews and unit testing for individual functions. Example: test fee calculations, attendance percentage calculations, and grade computation.
+4. Integration: Test interactions between modules. Example: ensure that an admitted student appears in attendance records and that fee-payment status is correctly updated.
+5. System Testing: Test the complete system for functional correctness, performance, security, and reliability. Example: test the entire process from student admission to report generation.
+6. User Acceptance Testing: Allow school staff to verify that the system meets their real needs. Example: administrators and teachers test admission, attendance entry, grading, and payment workflows.
+7. Deployment and Maintenance: Monitor the live system, collect feedback, and perform regression testing after fixes or updates.
+
+Embedding testing throughout the SDLC enables early error detection, reduces correction costs, improves functional accuracy, and increases the reliability and customer satisfaction of the School Management System.

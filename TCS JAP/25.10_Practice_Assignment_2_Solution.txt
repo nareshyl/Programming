@@ -1,0 +1,112 @@
+Option Explicit
+
+' PRACTICE ASSIGNMENT II: APPLICATION INVENTORY ANALYSIS
+' Creates a sample application inventory, derives App_Size,
+' and builds PivotTables plus PivotCharts for analysis.
+
+Sub CreateApplicationInventoryAnalysis()
+
+    Dim wsData As Worksheet, wsDash As Worksheet
+    Dim pc As PivotCache, ptTech As PivotTable, ptSize As PivotTable, ptOwner As PivotTable
+    Dim dataRange As Range
+    Dim chartObj As ChartObject
+    Dim lastRow As Long
+
+    Application.ScreenUpdating = False
+    Application.DisplayAlerts = False
+
+    On Error Resume Next
+    Worksheets("ApplicationData").Delete
+    Worksheets("ApplicationDashboard").Delete
+    On Error GoTo 0
+
+    Application.DisplayAlerts = True
+
+    Set wsData = Worksheets.Add
+    wsData.Name = "ApplicationData"
+
+    wsData.Range("A1:J1").Value = Array( _
+        "Application Name", "Domain", "Owner", "Server Count", "OS", _
+        "App_Layer_Tech", "Middleware", "Database", "Type of App", "Criticality")
+
+    wsData.Range("A2:J11").Value = Array( _
+        Array("CRM", "Sales", "Alice", 8, "Windows", "Java", "Tomcat", "MySQL", "Web", "High"), _
+        Array("ERP", "Finance", "Bob", 120, "Linux", "SAP", "SAP NetWeaver", "Oracle", "Enterprise", "High"), _
+        Array("HR Portal", "HR", "Alice", 15, "Windows", ".NET", "IIS", "SQL Server", "Web", "Medium"), _
+        Array("Inventory", "Operations", "Carol", 5, "Linux", "Python", "Nginx", "PostgreSQL", "Web", "Medium"), _
+        Array("Analytics", "IT", "David", 80, "Linux", "Python", "Apache", "PostgreSQL", "Data", "High"), _
+        Array("Mobile App", "Sales", "Bob", 12, "Linux", "Node.js", "Nginx", "MongoDB", "Mobile", "Medium"), _
+        Array("Payment", "Finance", "Carol", 150, "Linux", "Java", "Spring", "Oracle", "API", "High"), _
+        Array("Legacy App", "Operations", "Alice", 9, "Windows", "VB.NET", "IIS", "SQL Server", "Desktop", "Low"), _
+        Array("Customer Support", "Sales", "David", 30, "Linux", "PHP", "Apache", "MySQL", "Web", "Medium"), _
+        Array("Reporting", "IT", "Bob", 100, "Linux", "Power BI", "Gateway", "SQL Server", "Data", "High"))
+
+    wsData.Range("K1").Value = "App_Size"
+    wsData.Range("K2:K11").Formula = "=IF(D2<10,""Small"",IF(D2>100,""Large"",""Medium""))"
+
+    lastRow = wsData.Cells(wsData.Rows.Count, "A").End(xlUp).Row
+    Set dataRange = wsData.Range("A1:K" & lastRow)
+
+    wsData.ListObjects.Add(xlSrcRange, dataRange, , xlYes).Name = "ApplicationInventory"
+    wsData.Columns("A:K").AutoFit
+
+    Set wsDash = Worksheets.Add(After:=wsData)
+    wsDash.Name = "ApplicationDashboard"
+    wsDash.Range("A1").Value = "APPLICATION INVENTORY ANALYSIS"
+    wsDash.Range("A1").Font.Size = 20
+    wsDash.Range("A1").Font.Bold = True
+
+    Set pc = ThisWorkbook.PivotCaches.Create(xlDatabase, dataRange)
+
+    ' PivotTable 1: Applications by technology
+    Set ptTech = pc.CreatePivotTable(wsDash.Range("A4"), "PivotTechnology")
+    With ptTech
+        .PivotFields("App_Layer_Tech").Orientation = xlRowField
+        .PivotFields("App_Layer_Tech").Position = 1
+        .AddDataField .PivotFields("Application Name"), "Application Count", xlCount
+    End With
+
+    ' PivotTable 2: Applications by server size
+    Set ptSize = pc.CreatePivotTable(wsDash.Range("E4"), "PivotAppSize")
+    With ptSize
+        .PivotFields("App_Size").Orientation = xlRowField
+        .PivotFields("App_Size").Position = 1
+        .AddDataField .PivotFields("Application Name"), "Application Count", xlCount
+    End With
+
+    ' PivotTable 3: Applications by owner
+    Set ptOwner = pc.CreatePivotTable(wsDash.Range("I4"), "PivotOwner")
+    With ptOwner
+        .PivotFields("Owner").Orientation = xlRowField
+        .PivotFields("Owner").Position = 1
+        .AddDataField .PivotFields("Application Name"), "Application Count", xlCount
+    End With
+
+    ' Chart: technology distribution
+    Set chartObj = wsDash.ChartObjects.Add(Left:=20, Top:=260, Width:=350, Height:=250)
+    chartObj.Chart.SetSourceData ptTech.TableRange1
+    chartObj.Chart.ChartType = xlColumnClustered
+    chartObj.Chart.HasTitle = True
+    chartObj.Chart.ChartTitle.Text = "Applications by Technology"
+
+    ' Chart: server size distribution
+    Set chartObj = wsDash.ChartObjects.Add(Left:=400, Top:=260, Width:=350, Height:=250)
+    chartObj.Chart.SetSourceData ptSize.TableRange1
+    chartObj.Chart.ChartType = xlPie
+    chartObj.Chart.HasTitle = True
+    chartObj.Chart.ChartTitle.Text = "Applications by Server Size"
+
+    ' Chart: owner distribution
+    Set chartObj = wsDash.ChartObjects.Add(Left:=780, Top:=260, Width:=350, Height:=250)
+    chartObj.Chart.SetSourceData ptOwner.TableRange1
+    chartObj.Chart.ChartType = xlBarClustered
+    chartObj.Chart.HasTitle = True
+    chartObj.Chart.ChartTitle.Text = "Applications by Owner"
+
+    wsDash.Columns("A:K").AutoFit
+    wsDash.Activate
+
+    Application.ScreenUpdating = True
+    MsgBox "Application inventory analysis dashboard created.", vbInformation
+
+End Sub

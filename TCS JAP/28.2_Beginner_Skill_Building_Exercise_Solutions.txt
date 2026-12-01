@@ -1,0 +1,19 @@
+# Exercise 1 - Basic File System Navigation (Linux)
+pwd
+mkdir test_dir
+cd test_dir
+touch file1.txt
+ls
+
+# Exercise 1 - Basic File System Navigation (Windows Command Prompt)
+cd
+mkdir test_dir
+cd test_dir
+echo. > file1.txt
+dir
+
+# Exercise 2 - File Permissions in Linux
+touch secret.txt
+ls -l secret.txt
+chmod go-r secret.txt
+ls -l secret.txt

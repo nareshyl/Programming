@@ -1,0 +1,27 @@
+# Demand Paging Simulation using LRU
+pages = [2, 3, 2, 1, 5, 2, 4, 5, 3, 2, 5]
+frame_count = 3
+frames = []
+last_used = {}
+page_faults = 0
+
+print("Page\tFrames\t\tStatus")
+
+for time, page in enumerate(pages):
+    if page in frames:
+        status = "Hit"
+    else:
+        page_faults += 1
+        status = "Fault"
+
+        if len(frames) < frame_count:
+            frames.append(page)
+        else:
+            lru_page = min(frames, key=lambda p: last_used[p])
+            frames[frames.index(lru_page)] = page
+
+    last_used[page] = time
+
+    print(f"{page}\t{frames}\t{status}")
+
+print("Total page faults:", page_faults)

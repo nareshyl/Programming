@@ -1,0 +1,23 @@
+34.4 Intermediate Skill Building Exercise - Answers
+
+Exercise 1: Path Testing
+
+Technique: Path Testing (White-box Testing)
+
+Path testing is a white-box testing technique that identifies and tests execution paths through a program's control-flow structure. A control-flow graph is created to represent branches, conditions, and loops. Test cases are designed to execute different paths and decisions.
+
+For the insurance premium decision-making module, path testing is suitable because the logic contains multiple conditions (age, vehicle type, and driving history), branches, and loops. It helps verify that different combinations of conditions lead to correct premium calculations and reveals logic errors or untested paths. Exhaustive testing of every possible path may be impractical if loops create many paths, so coverage criteria such as branch coverage may be used.
+
+Exercise 2: Decision Table Testing
+
+Technique: Decision Table Testing
+
+Decision table testing represents combinations of input conditions and their expected outcomes in a table. It is effective when a system has multiple business rules and input combinations.
+
+For the shipping application, the conditions include order-value category (below ₹500, ₹500–₹1000, above ₹1000) and delivery location (metro, non-metro, remote). Each combination is listed as a rule, with the expected discount recorded as the outcome:
+- Above ₹1000 + Metro: 20% discount
+- ₹500–₹1000 + Non-metro: 10% discount
+- Below ₹500 + Remote: No discount
+- Other combinations: Apply the specified business rule or no discount, depending on the requirements.
+
+Testing each relevant rule combination using a decision table ensures that the discount logic is validated systematically and reduces the risk of missing combinations.

@@ -1,0 +1,333 @@
+20.2 BEGINNER SKILL BUILDING EXERCISE
+WEB DEVELOPMENT TOOLS
+Complete Code for Both Exercises
+
+============================================================
+EXERCISE 1: PERSONAL BIO PAGE
+============================================================
+
+File 1: index.html
+------------------
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Personal Bio</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="hero">
+        <h1>Hello, I'm Naresh!</h1>
+        <p>Computer Science and Engineering Student</p>
+    </header>
+
+    <main>
+        <section class="about">
+            <h2>About Me</h2>
+            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80" alt="Profile image" class="profile-image">
+            <p>Hello! I am a CSE student interested in programming, web development,
+               technology, and learning new skills.</p>
+        </section>
+
+        <section>
+            <h2>My Interests</h2>
+            <ul>
+                <li>Web Development</li>
+                <li>Java Programming</li>
+                <li>Artificial Intelligence</li>
+                <li>Anime</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>My Goals</h2>
+            <p>My goal is to become a skilled software developer and build useful
+               applications that solve real-world problems.</p>
+        </section>
+
+        <section>
+            <h2>Connect With Me</h2>
+            <p>
+                <a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer">
+                    Visit my LinkedIn profile
+                </a>
+            </p>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Naresh. All rights reserved.</p>
+    </footer>
+</body>
+</html>
+
+
+File 2: style.css
+------------------
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #f4f7fb;
+    color: #263238;
+    line-height: 1.6;
+}
+
+.hero {
+    background: linear-gradient(135deg, #1565c0, #42a5f5);
+    color: white;
+    text-align: center;
+    padding: 40px 20px;
+}
+
+main {
+    max-width: 850px;
+    margin: 25px auto;
+    padding: 0 20px;
+}
+
+section {
+    background: white;
+    padding: 24px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+}
+
+h2 {
+    color: #1565c0;
+}
+
+.profile-image {
+    width: 160px;
+    height: 160px;
+    object-fit: cover;
+    border-radius: 50%;
+    display: block;
+    margin: 15px auto;
+}
+
+a {
+    color: #1565c0;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+footer {
+    text-align: center;
+    background: #263238;
+    color: white;
+    padding: 15px;
+}
+
+
+============================================================
+EXERCISE 2: RECIPE PAGE WITH PRINT STYLES
+============================================================
+
+File 1: recipe.html
+-------------------
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chocolate Cake Recipe</title>
+    <link rel="stylesheet" href="recipe.css">
+</head>
+<body>
+    <nav class="navigation">
+        <a href="#ingredients">Ingredients</a>
+        <a href="#steps">Instructions</a>
+        <button onclick="window.print()">Print Recipe</button>
+    </nav>
+
+    <main>
+        <article class="recipe">
+            <header>
+                <h1>Chocolate Cake</h1>
+                <p>A simple and delicious homemade chocolate cake.</p>
+                <p><strong>Preparation:</strong> 20 minutes |
+                   <strong>Cooking:</strong> 30 minutes</p>
+            </header>
+
+            <section id="ingredients">
+                <h2>Ingredients</h2>
+                <ul>
+                    <li>1 and 1/2 cups all-purpose flour</li>
+                    <li>1 cup sugar</li>
+                    <li>1/2 cup cocoa powder</li>
+                    <li>1 teaspoon baking powder</li>
+                    <li>1/2 teaspoon baking soda</li>
+                    <li>2 eggs</li>
+                    <li>1/2 cup milk</li>
+                    <li>1/2 cup vegetable oil</li>
+                    <li>1 teaspoon vanilla extract</li>
+                </ul>
+            </section>
+
+            <section id="steps">
+                <h2>Instructions</h2>
+                <ol>
+                    <li>Preheat the oven to 180°C (350°F).</li>
+                    <li>Mix flour, sugar, cocoa powder, baking powder, and baking soda.</li>
+                    <li>Add eggs, milk, oil, and vanilla extract.</li>
+                    <li>Mix until the batter is smooth.</li>
+                    <li>Pour the batter into a greased cake pan.</li>
+                    <li>Bake for approximately 30 minutes.</li>
+                    <li>Allow the cake to cool before serving.</li>
+                </ol>
+            </section>
+        </article>
+    </main>
+
+    <footer class="site-footer">
+        <p>Enjoy your homemade chocolate cake!</p>
+    </footer>
+</body>
+</html>
+
+
+File 2: recipe.css
+------------------
+/* Normal screen styling */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #fff8f2;
+    color: #333;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.navigation {
+    background: #5d4037;
+    color: white;
+    padding: 15px;
+    text-align: center;
+}
+
+.navigation a {
+    color: white;
+    margin: 0 12px;
+    text-decoration: none;
+}
+
+.navigation button {
+    padding: 8px 14px;
+    border: none;
+    border-radius: 5px;
+    background: #ffcc80;
+    cursor: pointer;
+}
+
+.recipe {
+    max-width: 800px;
+    margin: 30px auto;
+    padding: 25px;
+    background: white;
+    border-radius: 10px;
+}
+
+h1, h2 {
+    color: #5d4037;
+}
+
+li {
+    margin-bottom: 8px;
+}
+
+.site-footer {
+    text-align: center;
+    padding: 15px;
+}
+
+/* Print-specific styling */
+@media print {
+    body {
+        background: white;
+        color: black;
+        font-family: Georgia, serif;
+        font-size: 12pt;
+    }
+
+    .navigation,
+    .site-footer {
+        display: none;
+    }
+
+    .recipe {
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+        border: none;
+    }
+
+    h1, h2 {
+        color: black;
+    }
+
+    a {
+        color: black;
+        text-decoration: none;
+    }
+
+    section {
+        page-break-inside: avoid;
+    }
+
+    li {
+        margin-bottom: 5px;
+    }
+}
+
+
+============================================================
+HOW TO RUN
+============================================================
+
+Exercise 1:
+1. Create a folder named PersonalBio.
+2. Save the first HTML code as index.html.
+3. Save the first CSS code as style.css in the same folder.
+4. Replace the sample profile image URL with a valid image URL or a local image.
+5. Open index.html in your browser.
+
+Exercise 2:
+1. Create a folder named RecipePage.
+2. Save the HTML code as recipe.html.
+3. Save the CSS code as recipe.css in the same folder.
+4. Open recipe.html in Chrome.
+5. Click the Print Recipe button or press Ctrl+P.
+6. Select "Save as PDF" to test the print layout.
+
+
+============================================================
+EXPLANATION
+============================================================
+
+EXERCISE 1 - PERSONAL BIO PAGE
+- HTML provides the webpage structure using header, main, section, headings,
+  paragraphs, lists, image, hyperlink, and footer.
+- CSS controls appearance: colors, fonts, spacing, layout, rounded corners,
+  image shape, and hover styling.
+- The hyperlink opens a social profile. The image introduces the person visually.
+
+EXERCISE 2 - RECIPE PAGE WITH PRINT STYLES
+- Semantic HTML article, section, ul, and ol organize the recipe and its content.
+- The ingredients use an unordered list, while cooking instructions use an
+  ordered list.
+- The Print button calls window.print() to open the browser print dialog.
+- @media print applies styles only when printing: it hides navigation and footer,
+  removes unnecessary screen styling, and makes the recipe easier to print.

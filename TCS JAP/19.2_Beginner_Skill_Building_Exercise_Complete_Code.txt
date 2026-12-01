@@ -1,0 +1,63 @@
+19.2 BEGINNER SKILL BUILDING EXERCISE
+FRONT-END FRAMEWORKS
+
+EXERCISE 1: BUILD A BUTTON CLICK COUNTER USING REACT
+Requirements:
+- Use useState to maintain a counter.
+- Each time the button is clicked, increment the count.
+- Display the updated count on screen.
+
+File: App.jsx
+
+import React, { useState } from "react";
+
+function App() {
+  const [count, setCount] = useState(0);
+
+  function incrementCount() {
+    setCount(count + 1);
+  }
+
+  return (
+    <div style={{ textAlign: "center", marginTop: "50px" }}>
+      <h1>React Click Counter</h1>
+      <p>Count: {count}</p>
+      <button onClick={incrementCount}>Click Me</button>
+    </div>
+  );
+}
+
+export default App;
+
+
+EXERCISE 2: CREATE A BUTTON CLICK COUNTER IN ANGULAR
+Requirements:
+- Use a component variable for the count.
+- Increment count with each button click.
+- Display updated count in the template.
+
+File: app.component.ts
+
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  standalone: true,
+  template: `
+    <div style="text-align: center; margin-top: 50px;">
+      <h1>Angular Click Counter</h1>
+      <p>Count: {{ count }}</p>
+      <button (click)="incrementCount()">Click Me</button>
+    </div>
+  `
+})
+export class AppComponent {
+  count: number = 0;
+
+  incrementCount(): void {
+    this.count++;
+  }
+}
+
+
+

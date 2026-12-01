@@ -1,0 +1,25 @@
+-- Employee Reporting Hierarchy Matrix
+-- Oracle SQL
+
+CREATE TABLE employee_hierarchy (
+    entry_id VARCHAR2(10),
+    employee_name VARCHAR2(50),
+    supervisor_name VARCHAR2(50)
+);
+
+INSERT INTO employee_hierarchy VALUES ('1', 'Jennifer', NULL);
+INSERT INTO employee_hierarchy VALUES ('2', 'Andrew', 'Jennifer');
+INSERT INTO employee_hierarchy VALUES ('3', 'Collin', 'Andrew');
+INSERT INTO employee_hierarchy VALUES ('4', 'David', 'Collin');
+INSERT INTO employee_hierarchy VALUES ('5', 'Emma', 'David');
+INSERT INTO employee_hierarchy VALUES ('6', 'Sophia', 'Jennifer');
+INSERT INTO employee_hierarchy VALUES ('7', 'Michael', 'Sophia');
+
+SELECT
+    entry_id,
+    employee_name,
+    SYS_CONNECT_BY_PATH(employee_name, ' -> ') AS reporting_hierarchy
+FROM employee_hierarchy
+START WITH supervisor_name IS NULL
+CONNECT BY PRIOR employee_name = supervisor_name
+ORDER BY entry_id;

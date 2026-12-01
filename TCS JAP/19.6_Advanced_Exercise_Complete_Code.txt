@@ -1,0 +1,225 @@
+19.6 ADVANCED SKILL BUILDING EXERCISE
+REACT REUSABLE PAGINATION COMPONENT
+
+EXERCISE: Build a reusable pagination component in React.
+It should accept items through props, display page-by-page, provide Previous/Next buttons, and be reusable for users, products, blog posts, etc.
+
+
+FILE 1: Pagination.jsx
+------------------------------
+import { useState } from "react";
+
+export default function Pagination({
+  items,
+  pageSize = 3,
+  renderItem
+}) {
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const totalPages = Math.ceil(items.length / pageSize);
+  const startIndex = (currentPage - 1) * pageSize;
+  const currentItems = items.slice(startIndex, startIndex + pageSize);
+
+  function goToPreviousPage() {
+    setCurrentPage((page) => Math.max(page - 1, 1));
+  }
+
+  function goToNextPage() {
+    setCurrentPage((page) => Math.min(page + 1, totalPages));
+  }
+
+  return (
+    <section className="pagination-container">
+      <div className="items-list">
+        {currentItems.map((item, index) =>
+          renderItem(item, startIndex + index)
+        )}
+      </div>
+
+      <div className="pagination-controls">
+        <button
+          onClick={goToPreviousPage}
+          disabled={currentPage === 1}
+        >
+          Previous
+        </button>
+
+        <span>
+          Page {currentPage} of {totalPages || 1}
+        </span>
+
+        <button
+          onClick={goToNextPage}
+          disabled={currentPage >= totalPages}
+        >
+          Next
+        </button>
+      </div>
+    </section>
+  );
+}
+
+
+FILE 2: App.jsx
+------------------------------
+import Pagination from "./Pagination";
+import "./App.css";
+
+const users = [
+  { id: 1, name: "Arun", email: "arun@example.com" },
+  { id: 2, name: "Priya", email: "priya@example.com" },
+  { id: 3, name: "Rahul", email: "rahul@example.com" },
+  { id: 4, name: "Sneha", email: "sneha@example.com" },
+  { id: 5, name: "Karthik", email: "karthik@example.com" },
+  { id: 6, name: "Divya", email: "divya@example.com" },
+  { id: 7, name: "Vijay", email: "vijay@example.com" }
+];
+
+export default function App() {
+  return (
+    <main className="app">
+      <h1>User List</h1>
+
+      <Pagination
+        items={users}
+        pageSize={3}
+        renderItem={(user) => (
+          <article className="user-card" key={user.id}>
+            <h2>{user.name}</h2>
+            <p>{user.email}</p>
+          </article>
+        )}
+      />
+    </main>
+  );
+}
+
+
+FILE 3: App.css
+------------------------------
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f6f9;
+  margin: 0;
+}
+
+.app {
+  max-width: 700px;
+  margin: 40px auto;
+  padding: 20px;
+}
+
+h1 {
+  text-align: center;
+}
+
+.user-card {
+  background: white;
+  padding: 18px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px #00000012;
+}
+
+.user-card h2 {
+  margin-top: 0;
+  color: #2563eb;
+}
+
+.pagination-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.pagination-controls button {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 5px;
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
+}
+
+.pagination-controls button:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+}
+
+
+FILE 4: main.jsx
+------------------------------
+import React from "react";
+import { createRoot } from "react-dom/client";
+import App from "./App.jsx";
+import "./App.css";
+
+createRoot(document.getElementById("root")).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+);
+
+
+FILE 5: index.html
+------------------------------
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reusable Pagination</title>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module" src="/main.jsx"></script>
+</body>
+</html>
+
+
+FILE 6: package.json
+------------------------------
+{
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "vite": "^5.4.0"
+  }
+}
+
+
+HOW TO RUN
+1. Install Node.js.
+2. Put the files in your React/Vite project folder.
+3. Run: npm install
+4. Run: npm run dev
+5. Open the URL shown in the terminal.
+
+
+HOW STATE AND PROPS ARE MANAGED
+- Props: items, pageSize, and renderItem are passed into Pagination by the parent component.
+- State: currentPage is maintained with useState inside Pagination.
+- Clicking Next or Previous changes currentPage.
+- The current page's items are calculated using slice().
+
+
+REUSABILITY
+- The same Pagination component can be used for users, products, blog posts, or any list.
+- The parent passes a different items array and renderItem function.
+- pageSize can be changed to control how many items appear per page.
+
+
+PERFORMANCE CONSIDERATIONS AND LIMITATIONS
+- Only the items for the current page are rendered, reducing UI rendering work.
+- For very large datasets, consider server-side pagination so the browser does not download all items at once.
+- This simple example assumes items are provided as an array.
+- If the items array changes and the current page becomes invalid, additional logic may be needed to reset or clamp the page.

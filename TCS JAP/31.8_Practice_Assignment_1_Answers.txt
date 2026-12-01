@@ -1,0 +1,28 @@
+Practice Assignment I – Software Application for an Online Bookstore
+
+1. Identify and Gather Requirements
+Conduct client interviews to understand the essential features, user needs, and priorities. Since the client is unsure of all features, gather core requirements such as browsing books, searching, user registration, shopping cart, checkout, and order tracking.
+
+2. Define Scope and Prioritize Features
+Separate must-have features from optional features. Plan a Minimum Viable Product (MVP) with essential bookstore functionality first, and schedule additional features for later iterations to support fast delivery.
+
+3. Choose an Agile Development Approach
+Use Agile development with short iterations or sprints. Develop a small set of features, demonstrate them to the client, collect feedback, and refine requirements continuously.
+
+4. Design a Modular Architecture
+Divide the application into independent modules such as user management, book catalog, search, cart, payment, and order management. This makes modules easier to develop, test, maintain, and update independently.
+
+5. Build, Test, and Deliver Incrementally
+Implement the prioritized modules, conduct unit and integration testing, and deliver working increments frequently. Use client feedback to improve the application and ensure quality.
+
+Software Engineering Principles to Apply
+
+Modularity: Divide the system into independent modules such as catalog, cart, payment, and order management to simplify development and maintenance.
+
+Abstraction: Hide complex implementation details behind simple interfaces. For example, users can make a payment through a payment interface without needing to know how the payment gateway works.
+
+Reusability: Reuse common components such as login, search, book listing, and payment interfaces wherever possible to reduce development effort.
+
+Incremental Development / Agile: Release core features first and improve the application through short iterations and client feedback.
+
+Prioritization: Focus on essential features for the first release to meet the client's need for fast delivery, while adding optional features later.

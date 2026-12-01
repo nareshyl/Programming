@@ -1,0 +1,111 @@
+-- Advanced Exercise: Savepoints and Partial Rollbacks
+-- SQL Server
+
+CREATE TABLE Shipments (
+    ShipmentID INT PRIMARY KEY,
+    Status VARCHAR(30) NOT NULL
+);
+
+CREATE TABLE Inventory (
+    ProductID INT PRIMARY KEY,
+    Stock INT NOT NULL
+);
+
+CREATE TABLE Billing (
+    BillingID INT IDENTITY(1,1) PRIMARY KEY,
+    ShipmentID INT NOT NULL,
+    Amount DECIMAL(10,2) NOT NULL,
+    FOREIGN KEY (ShipmentID) REFERENCES Shipments(ShipmentID)
+);
+
+INSERT INTO Shipments (ShipmentID, Status)
+VALUES (1001, 'Processing');
+
+INSERT INTO Inventory (ProductID, Stock)
+VALUES (501, 10);
+
+GO
+
+CREATE PROCEDURE ProcessShipment
+    @ShipmentID INT,
+    @ProductID INT,
+    @Quantity INT,
+    @Amount DECIMAL(10,2)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+        BEGIN TRANSACTION;
+
+        -- Step 1: Update shipment status
+        UPDATE Shipments
+        SET Status = 'Shipped'
+        WHERE ShipmentID = @ShipmentID;
+
+        -- Savepoint: preserve shipment status if later steps fail
+        SAVE TRANSACTION ShipmentStatusSaved;
+
+        -- Step 2: Update inventory
+        IF NOT EXISTS (
+            SELECT 1
+            FROM Inventory
+            WHERE ProductID = @ProductID
+              AND Stock >= @Quantity
+        )
+        BEGIN
+            THROW 50001, 'Inventory update failed: insufficient stock.', 1;
+        END;
+
+        UPDATE Inventory
+        SET Stock = Stock - @Quantity
+        WHERE ProductID = @ProductID;
+
+        -- Step 3: Record billing
+        INSERT INTO Billing (ShipmentID, Amount)
+        VALUES (@ShipmentID, @Amount);
+
+        COMMIT TRANSACTION;
+        PRINT 'Shipment, inventory, and billing updated successfully.';
+    END TRY
+    BEGIN CATCH
+        IF XACT_STATE() = 1
+        BEGIN
+            -- Roll back only changes made after the savepoint
+            ROLLBACK TRANSACTION ShipmentStatusSaved;
+            COMMIT TRANSACTION;
+
+            PRINT 'Inventory/billing steps rolled back. Shipment status remains updated.';
+        END
+        ELSE IF XACT_STATE() = -1
+        BEGIN
+            -- Transaction is uncommittable; full rollback is required
+            ROLLBACK TRANSACTION;
+            PRINT 'Transaction could not be partially rolled back; entire transaction rolled back.';
+        END;
+
+        PRINT ERROR_MESSAGE();
+    END CATCH;
+END;
+GO
+
+-- Successful case: available stock is 10, request 5
+EXEC ProcessShipment
+    @ShipmentID = 1001,
+    @ProductID = 501,
+    @Quantity = 5,
+    @Amount = 250.00;
+
+-- Failure case: reset shipment and try to request more stock than available
+UPDATE Shipments SET Status = 'Processing' WHERE ShipmentID = 1001;
+
+EXEC ProcessShipment
+    @ShipmentID = 1001,
+    @ProductID = 501,
+    @Quantity = 999,
+    @Amount = 500.00;
+
+-- Verify final data
+SELECT * FROM Shipments;
+SELECT * FROM Inventory;
+SELECT * FROM Billing;

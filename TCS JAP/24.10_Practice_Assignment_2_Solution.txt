@@ -1,0 +1,85 @@
+-- Practice Assignment 2: AFTER UPDATE / DELETE Audit Trigger
+-- SQL Server
+
+CREATE TABLE Issue (
+    RowID INT PRIMARY KEY,
+    SecurityID VARCHAR(30) NOT NULL,
+    Issuer VARCHAR(100),
+    IssuerName VARCHAR(150),
+    Issue VARCHAR(100),
+    MaturityDate DATE,
+    ExpiryDate DATE
+);
+
+CREATE TABLE IssueHistory (
+    HistoryID INT IDENTITY(1,1) PRIMARY KEY,
+    RowID INT,
+    SecurityID VARCHAR(30),
+    Issuer VARCHAR(100),
+    IssuerName VARCHAR(150),
+    Issue VARCHAR(100),
+    MaturityDate DATE,
+    ExpiryDate DATE,
+    ActionType VARCHAR(10) NOT NULL,
+    ChangeDate DATETIME NOT NULL DEFAULT GETDATE(),
+    ChangedBy SYSNAME NOT NULL DEFAULT ORIGINAL_LOGIN(),
+
+    NewSecurityID VARCHAR(30),
+    NewIssuer VARCHAR(100),
+    NewIssuerName VARCHAR(150),
+    NewIssue VARCHAR(100),
+    NewMaturityDate DATE,
+    NewExpiryDate DATE
+);
+
+INSERT INTO Issue
+    (RowID, SecurityID, Issuer, IssuerName, Issue, MaturityDate, ExpiryDate)
+VALUES
+    (1, 'SEC001', 'ABC', 'ABC Corporation', 'Bond A', '2030-12-31', '2030-12-31'),
+    (2, 'SEC002', 'XYZ', 'XYZ Limited', 'Bond B', '2032-06-30', '2032-06-30');
+
+GO
+
+CREATE TRIGGER trg_Issue_Audit_Update_Delete
+ON Issue
+AFTER UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    -- Capture old values and, for updates, the new values.
+    INSERT INTO IssueHistory (
+        RowID, SecurityID, Issuer, IssuerName, Issue,
+        MaturityDate, ExpiryDate, ActionType, ChangeDate, ChangedBy,
+        NewSecurityID, NewIssuer, NewIssuerName, NewIssue,
+        NewMaturityDate, NewExpiryDate
+    )
+    SELECT
+        d.RowID, d.SecurityID, d.Issuer, d.IssuerName, d.Issue,
+        d.MaturityDate, d.ExpiryDate,
+        CASE WHEN i.RowID IS NULL THEN 'DELETE' ELSE 'UPDATE' END,
+        GETDATE(), ORIGINAL_LOGIN(),
+        i.SecurityID, i.Issuer, i.IssuerName, i.Issue,
+        i.MaturityDate, i.ExpiryDate
+    FROM deleted AS d
+    LEFT JOIN inserted AS i
+        ON i.RowID = d.RowID;
+END;
+GO
+
+-- Test UPDATE: old and new values will be captured in IssueHistory
+UPDATE Issue
+SET IssuerName = 'ABC Corporation Updated',
+    Issue = 'Bond A - Revised'
+WHERE RowID = 1;
+
+-- Test DELETE: deleted old values will be captured in IssueHistory
+DELETE FROM Issue
+WHERE RowID = 2;
+
+-- View current valid records
+SELECT * FROM Issue;
+
+-- View audit history (old and new values)
+SELECT * FROM IssueHistory
+ORDER BY HistoryID;

@@ -1,0 +1,32 @@
+Exercise 1: Agile vs Waterfall
+
+Agile Model:
+- Flexibility to Changes: Agile is highly flexible and welcomes changing requirements, even during development. Work is delivered in short iterations, allowing feedback and adjustments.
+- Handling Project Risks: Risks are identified and addressed continuously through frequent reviews, testing, and feedback. Issues can be detected early.
+- Documentation: Agile focuses on necessary documentation while prioritizing working software and customer collaboration.
+- Suitable Projects: Projects with evolving requirements, such as mobile applications, startups, web applications, and products requiring frequent customer feedback.
+
+Waterfall Model:
+- Flexibility to Changes: Waterfall is less flexible because each phase is generally completed before the next begins. Changes made later can be costly.
+- Handling Project Risks: Risks may become apparent later in the development process, especially if testing occurs after implementation. Careful planning helps reduce risks.
+- Documentation: Waterfall emphasizes detailed documentation at every phase, including requirements, design, implementation, testing, and maintenance.
+- Suitable Projects: Projects with stable, clearly defined requirements, such as government systems, regulated projects, or straightforward systems with fixed scope.
+
+Key Difference:
+Agile is iterative, flexible, and feedback-driven, whereas Waterfall is sequential, plan-driven, and suited to stable requirements.
+
+Exercise 2: Suitable Software Process Model for the E-commerce Application
+
+The most suitable process model is the Prototyping Model.
+
+The client is uncertain about the UI/UX design, including product-page layouts, checkout flow, and navigation. The Prototyping Model allows the development team to create an early working model of the application interface and gather feedback before building the complete system.
+
+Example:
+The team can create several prototypes:
+1. Prototype A with a simple product grid and standard checkout.
+2. Prototype B with a modern product-card layout and a simplified checkout.
+3. Prototype C with different navigation and branding elements.
+
+The client and potential users can review these prototypes, provide feedback, and select or combine the best features. The prototype is refined through multiple iterations until the UI/UX requirements become clear. The finalized requirements and design can then guide full development.
+
+This model is appropriate because it reduces uncertainty, encourages user involvement, helps identify design issues early, and reduces the risk of developing an interface that does not meet the client's expectations.

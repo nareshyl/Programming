@@ -1,0 +1,21 @@
+33.8 Practice Assignment - 1 Answer
+
+Scenario 1: Mobile Banking App - Testing Resource Shortage
+
+1. Managing the Project Schedule Without Compromising the Deadline
+- Reassess the project schedule and identify tasks that can be performed in parallel.
+- Assign additional testers or temporarily borrow testers from another team.
+- Cross-train developers to support testing activities, while maintaining proper testing quality and independence where possible.
+- Prioritize critical banking features and perform risk-based testing.
+- Automate repetitive test cases to reduce manual testing effort.
+- Monitor progress daily and adjust task allocation to keep the project on schedule.
+- If needed, use approved schedule compression techniques such as fast-tracking or crashing, while evaluating their risks.
+
+2. Risk Mitigation Plan for Future Resource Shortages
+- Maintain a resource backup plan with alternate testers or external support.
+- Cross-train team members so essential testing tasks can be covered.
+- Estimate resource requirements early and review availability regularly.
+- Build contingency time into the project schedule for resource-related risks.
+- Identify resource shortages as project risks and monitor warning signs.
+- Use test automation and reusable test cases to reduce dependency on limited resources.
+- Review the mitigation plan periodically and update it as project conditions change.

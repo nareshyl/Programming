@@ -1,0 +1,90 @@
+-- Advanced Exercise: Temporal Database Design with Versioning
+-- MySQL-compatible SQL
+
+CREATE DATABASE IF NOT EXISTS TemporalBank;
+USE TemporalBank;
+
+CREATE TABLE Accounts (
+    AccountID VARCHAR(10) PRIMARY KEY,
+    Balance DECIMAL(12,2) NOT NULL,
+    ValidFrom DATE NOT NULL,
+    ValidTo DATE NOT NULL DEFAULT '9999-12-31'
+);
+
+CREATE TABLE AccountHistory (
+    HistoryID BIGINT AUTO_INCREMENT PRIMARY KEY,
+    AccountID VARCHAR(10) NOT NULL,
+    Balance DECIMAL(12,2) NOT NULL,
+    ValidFrom DATE NOT NULL,
+    ValidTo DATE NOT NULL,
+    FOREIGN KEY (AccountID) REFERENCES Accounts(AccountID)
+);
+
+CREATE TABLE Transactions (
+    TransID VARCHAR(10) PRIMARY KEY,
+    AccountID VARCHAR(10) NOT NULL,
+    Amount DECIMAL(12,2) NOT NULL,
+    TransDate DATE NOT NULL,
+    FOREIGN KEY (AccountID) REFERENCES Accounts(AccountID)
+);
+
+INSERT INTO Accounts (AccountID, Balance, ValidFrom, ValidTo) VALUES
+('A1001', 5000.00, '2025-06-01', '9999-12-31'),
+('A1002', 7500.00, '2025-05-15', '9999-12-31');
+
+INSERT INTO Transactions (TransID, AccountID, Amount, TransDate) VALUES
+('T001', 'A1001', 2000.00, '2025-06-10'),
+('T002', 'A1001', -500.00, '2025-06-15'),
+('T003', 'A1002', -1500.00, '2025-06-18');
+
+-- Trigger: automatically archive the previous account version before balance updates
+DELIMITER //
+
+CREATE TRIGGER BeforeAccountUpdate
+BEFORE UPDATE ON Accounts
+FOR EACH ROW
+BEGIN
+    IF OLD.Balance <> NEW.Balance THEN
+        INSERT INTO AccountHistory (AccountID, Balance, ValidFrom, ValidTo)
+        VALUES (OLD.AccountID, OLD.Balance, OLD.ValidFrom, DATE_SUB(NEW.ValidFrom, INTERVAL 1 DAY));
+    END IF;
+END//
+
+-- Trigger: apply transaction amounts to the account balance and update its valid date
+CREATE TRIGGER AfterTransactionInsert
+AFTER INSERT ON Transactions
+FOR EACH ROW
+BEGIN
+    UPDATE Accounts
+    SET Balance = Balance + NEW.Amount,
+        ValidFrom = NEW.TransDate,
+        ValidTo = '9999-12-31'
+    WHERE AccountID = NEW.AccountID;
+END//
+
+DELIMITER ;
+
+-- Point-in-time query: balance of A1001 on 2025-06-12
+SELECT AccountID, Balance
+FROM (
+    SELECT AccountID, Balance, ValidFrom, ValidTo
+    FROM Accounts
+    UNION ALL
+    SELECT AccountID, Balance, ValidFrom, ValidTo
+    FROM AccountHistory
+) AS AccountVersions
+WHERE AccountID = 'A1001'
+  AND '2025-06-12' BETWEEN ValidFrom AND ValidTo;
+
+-- Indexes for efficient historical lookups
+CREATE INDEX idx_account_history_time
+ON AccountHistory (AccountID, ValidFrom, ValidTo);
+
+CREATE INDEX idx_transactions_account_date
+ON Transactions (AccountID, TransDate);
+
+-- View for current account state
+CREATE VIEW CurrentAccountBalances AS
+SELECT AccountID, Balance
+FROM Accounts
+WHERE ValidTo = '9999-12-31';

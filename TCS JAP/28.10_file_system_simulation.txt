@@ -1,0 +1,150 @@
+class File:
+    def __init__(self, name, content=""):
+        self.name = name
+        self.content = content
+
+    def write(self, content):
+        self.content = content
+        print(f"Content written to '{self.name}'.")
+
+    def read(self):
+        print(f"Contents of '{self.name}':")
+        print(self.content if self.content else "(File is empty)")
+
+    def delete(self):
+        print(f"File '{self.name}' deleted.")
+
+
+class Directory:
+    def __init__(self, name):
+        self.name = name
+        self.files = {}
+        self.subdirectories = {}
+        self.parent = None
+
+    def create_file(self, name):
+        if name in self.files or name in self.subdirectories:
+            print("Error: A file or directory with this name already exists.")
+            return
+        self.files[name] = File(name)
+        print(f"File '{name}' created.")
+
+    def delete_file(self, name):
+        if name not in self.files:
+            print("Error: File not found.")
+            return
+        self.files[name].delete()
+        del self.files[name]
+
+    def write_file(self, name, content):
+        if name not in self.files:
+            print("Error: File not found.")
+            return
+        self.files[name].write(content)
+
+    def read_file(self, name):
+        if name not in self.files:
+            print("Error: File not found.")
+            return
+        self.files[name].read()
+
+    def mkdir(self, name):
+        if name in self.files or name in self.subdirectories:
+            print("Error: A file or directory with this name already exists.")
+            return
+        new_directory = Directory(name)
+        new_directory.parent = self
+        self.subdirectories[name] = new_directory
+        print(f"Directory '{name}' created.")
+
+    def rmdir(self, name):
+        if name not in self.subdirectories:
+            print("Error: Directory not found.")
+            return
+        directory = self.subdirectories[name]
+        if directory.files or directory.subdirectories:
+            print("Error: Directory is not empty.")
+            return
+        del self.subdirectories[name]
+        print(f"Directory '{name}' deleted.")
+
+    def list_contents(self):
+        print(f"Directory: {self.get_path()}")
+        if not self.files and not self.subdirectories:
+            print("(Directory is empty)")
+            return
+        for name in self.subdirectories:
+            print(f"[DIR]  {name}")
+        for name in self.files:
+            print(f"[FILE] {name}")
+
+    def navigate(self, name):
+        if name == "..":
+            return self.parent if self.parent is not None else self
+        if name in self.subdirectories:
+            return self.subdirectories[name]
+        print("Error: Directory not found.")
+        return self
+
+    def get_path(self):
+        if self.parent is None:
+            return "/"
+        parts = []
+        current = self
+        while current.parent is not None:
+            parts.append(current.name)
+            current = current.parent
+        return "/" + "/".join(reversed(parts))
+
+
+def main():
+    root = Directory("root")
+    current = root
+
+    while True:
+        print("\n--- File System Simulation ---")
+        print("Current directory:", current.get_path())
+        print("1. Create file")
+        print("2. Delete file")
+        print("3. Read file")
+        print("4. Write to file")
+        print("5. Create directory")
+        print("6. Delete directory")
+        print("7. List directory contents")
+        print("8. Navigate directory (name or ..)")
+        print("9. Return to root")
+        print("10. Exit")
+
+        choice = input("Enter your choice (1-10): ").strip()
+
+        if choice == "1":
+            current.create_file(input("Enter file name: ").strip())
+        elif choice == "2":
+            current.delete_file(input("Enter file name: ").strip())
+        elif choice == "3":
+            current.read_file(input("Enter file name: ").strip())
+        elif choice == "4":
+            name = input("Enter file name: ").strip()
+            content = input("Enter content: ")
+            current.write_file(name, content)
+        elif choice == "5":
+            current.mkdir(input("Enter directory name: ").strip())
+        elif choice == "6":
+            current.rmdir(input("Enter directory name: ").strip())
+        elif choice == "7":
+            current.list_contents()
+        elif choice == "8":
+            name = input("Enter directory name (or .. to go back): ").strip()
+            current = current.navigate(name)
+        elif choice == "9":
+            current = root
+            print("Returned to root directory.")
+        elif choice == "10":
+            print("Exiting File System Simulation.")
+            break
+        else:
+            print("Invalid choice. Please enter a number from 1 to 10.")
+
+
+if __name__ == "__main__":
+    main()

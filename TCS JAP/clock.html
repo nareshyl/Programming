@@ -1,0 +1,229 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>UTC Time Clock</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef2f7;
+            text-align: center;
+            padding: 30px;
+        }
+
+        h1 {
+            color: #222;
+        }
+
+        .clock-container {
+            background: white;
+            max-width: 500px;
+            margin: 25px auto;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px #0002;
+        }
+
+        canvas {
+            max-width: 100%;
+            height: auto;
+        }
+
+        select {
+            padding: 10px;
+            margin: 15px;
+            font-size: 16px;
+            border-radius: 5px;
+        }
+
+        #digitalTime {
+            font-size: 22px;
+            font-weight: bold;
+            color: #007bff;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>UTC Time Clock</h1>
+
+    <div class="clock-container">
+
+        <h3>Select Time Zone</h3>
+
+        <select id="timezone">
+            <option value="UTC">UTC</option>
+            <option value="Asia/Kolkata">India (IST)</option>
+            <option value="America/New_York">New York</option>
+            <option value="Europe/London">London</option>
+            <option value="Asia/Tokyo">Tokyo</option>
+            <option value="Australia/Sydney">Sydney</option>
+        </select>
+
+        <br>
+
+        <canvas id="clock" width="400" height="400"></canvas>
+
+        <div id="digitalTime"></div>
+
+    </div>
+
+    <script>
+
+        const canvas = document.getElementById("clock");
+        const ctx = canvas.getContext("2d");
+
+        const centerX = 200;
+        const centerY = 200;
+        const radius = 160;
+
+        // Draw clock face
+        function drawClock() {
+
+            ctx.clearRect(0, 0, 400, 400);
+
+            // Clock outer circle
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+            ctx.fillStyle = "#ffffff";
+            ctx.fill();
+
+            ctx.lineWidth = 5;
+            ctx.strokeStyle = "#222";
+            ctx.stroke();
+
+            // Draw clock numbers
+            ctx.fillStyle = "#222";
+            ctx.font = "bold 22px Arial";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+
+            for (let i = 1; i <= 12; i++) {
+
+                const angle = i * Math.PI / 6;
+
+                const x = centerX + Math.sin(angle) * 130;
+                const y = centerY - Math.cos(angle) * 130;
+
+                ctx.fillText(i, x, y);
+            }
+
+            // Draw clock ticks
+            for (let i = 0; i < 60; i++) {
+
+                const angle = i * Math.PI / 30;
+
+                const innerRadius = i % 5 === 0 ? 142 : 150;
+
+                const x1 = centerX + Math.sin(angle) * innerRadius;
+                const y1 = centerY - Math.cos(angle) * innerRadius;
+
+                const x2 = centerX + Math.sin(angle) * 155;
+                const y2 = centerY - Math.cos(angle) * 155;
+
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+
+                ctx.lineWidth = i % 5 === 0 ? 3 : 1;
+                ctx.strokeStyle = "#555";
+                ctx.stroke();
+            }
+        }
+
+        // Draw clock hands
+        function drawHand(angle, length, width, color) {
+
+            ctx.beginPath();
+
+            ctx.moveTo(centerX, centerY);
+
+            const x = centerX + Math.sin(angle) * length;
+            const y = centerY - Math.cos(angle) * length;
+
+            ctx.lineTo(x, y);
+
+            ctx.lineWidth = width;
+            ctx.lineCap = "round";
+            ctx.strokeStyle = color;
+
+            ctx.stroke();
+        }
+
+        // Update clock
+        function updateClock() {
+
+            const timezone = document.getElementById("timezone").value;
+
+            const now = new Date();
+
+            // Get selected timezone time
+            const time = new Intl.DateTimeFormat("en-GB", {
+                timeZone: timezone,
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit",
+                hourCycle: "h23"
+            }).formatToParts(now);
+
+            const hour = Number(time.find(p => p.type === "hour").value);
+            const minute = Number(time.find(p => p.type === "minute").value);
+            const second = Number(time.find(p => p.type === "second").value);
+
+            // Calculate hand angles
+            const secondAngle = second * Math.PI / 30;
+
+            const minuteAngle =
+                (minute + second / 60) * Math.PI / 30;
+
+            const hourAngle =
+                ((hour % 12) + minute / 60) * Math.PI / 6;
+
+            // Draw clock
+            drawClock();
+
+            // Hour hand
+            drawHand(hourAngle, 85, 8, "#222");
+
+            // Minute hand
+            drawHand(minuteAngle, 115, 5, "#007bff");
+
+            // Second hand
+            drawHand(secondAngle, 135, 2, "red");
+
+            // Center circle
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 7, 0, 2 * Math.PI);
+            ctx.fillStyle = "#222";
+            ctx.fill();
+
+            // Digital time
+            document.getElementById("digitalTime").textContent =
+                timezone + " : " +
+                String(hour).padStart(2, "0") + ":" +
+                String(minute).padStart(2, "0") + ":" +
+                String(second).padStart(2, "0");
+        }
+
+        // Change timezone
+        document.getElementById("timezone")
+            .addEventListener("change", updateClock);
+
+        // Update every second
+        updateClock();
+        setInterval(updateClock, 1000);
+
+    </script>
+
+</body>
+</html>

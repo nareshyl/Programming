@@ -1,0 +1,108 @@
+import java.io.*;
+import java.util.*;
+
+class Employee {
+    private int employeeId;
+    private String name;
+    private String position;
+    private double salary;
+
+    Employee(int employeeId, String name, String position, double salary) {
+        this.employeeId = employeeId;
+        this.name = name;
+        this.position = position;
+        this.salary = salary;
+    }
+
+    void display() {
+        System.out.println("Employee ID: " + employeeId);
+        System.out.println("Name: " + name);
+        System.out.println("Position: " + position);
+        System.out.println("Salary: " + salary);
+        System.out.println("-------------------------");
+    }
+
+    String toFileString() {
+        return employeeId + "," + name.replace(",", " ") + "," +
+               position.replace(",", " ") + "," + salary;
+    }
+
+    static Employee fromFileString(String line) {
+        String[] parts = line.split(",", 4);
+        if (parts.length != 4) {
+            throw new IllegalArgumentException("Invalid employee record: " + line);
+        }
+        return new Employee(
+            Integer.parseInt(parts[0]),
+            parts[1],
+            parts[2],
+            Double.parseDouble(parts[3])
+        );
+    }
+}
+
+public class EmployeeRecordsManagementSystem {
+    private static final String FILE_NAME = "employees.txt";
+    private final List<Employee> employees = new ArrayList<>();
+
+    void addEmployee(Employee employee) {
+        employees.add(employee);
+    }
+
+    void saveEmployees() {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(FILE_NAME))) {
+            for (Employee employee : employees) {
+                writer.write(employee.toFileString());
+                writer.newLine();
+            }
+            System.out.println("Employee records saved successfully.");
+        } catch (IOException e) {
+            System.out.println("Error saving employee records: " + e.getMessage());
+        }
+    }
+
+    void loadEmployees() {
+        employees.clear();
+        try (BufferedReader reader = new BufferedReader(new FileReader(FILE_NAME))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                if (!line.trim().isEmpty()) {
+                    employees.add(Employee.fromFileString(line));
+                }
+            }
+            System.out.println("Employee records loaded successfully.");
+        } catch (FileNotFoundException e) {
+            System.out.println("Employee file not found.");
+        } catch (IOException e) {
+            System.out.println("Error loading employee records: " + e.getMessage());
+        } catch (IllegalArgumentException e) {
+            System.out.println("Invalid employee data: " + e.getMessage());
+        }
+    }
+
+    void displayEmployees() {
+        if (employees.isEmpty()) {
+            System.out.println("No employee records available.");
+            return;
+        }
+        for (Employee employee : employees) {
+            employee.display();
+        }
+    }
+
+    public static void main(String[] args) {
+        EmployeeRecordsManagementSystem system =
+            new EmployeeRecordsManagementSystem();
+
+        system.addEmployee(new Employee(101, "Arun", "Developer", 45000.0));
+        system.addEmployee(new Employee(102, "Priya", "Tester", 38000.0));
+        system.addEmployee(new Employee(103, "Kumar", "Manager", 60000.0));
+
+        system.displayEmployees();
+        system.saveEmployees();
+
+        System.out.println("\\nReloading employee records from file...");
+        system.loadEmployees();
+        system.displayEmployees();
+    }
+}

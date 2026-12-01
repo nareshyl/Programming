@@ -1,0 +1,50 @@
+import multiprocessing
+
+def process1_generate(send_conn):
+    for number in range(1, 6):
+        send_conn.send(number)
+    send_conn.send(None)  # Sentinel marks end of data
+    send_conn.close()
+
+def process2_square(recv_conn, send_conn):
+    while True:
+        number = recv_conn.recv()
+        if number is None:
+            send_conn.send(None)
+            break
+        send_conn.send(number * number)
+    recv_conn.close()
+    send_conn.close()
+
+def process3_write(recv_conn, filename):
+    with open(filename, "w") as file:
+        while True:
+            result = recv_conn.recv()
+            if result is None:
+                break
+            file.write(f"{result}\n")
+    recv_conn.close()
+
+if __name__ == "__main__":
+    pipe1_recv, pipe1_send = multiprocessing.Pipe(duplex=False)
+    pipe2_recv, pipe2_send = multiprocessing.Pipe(duplex=False)
+
+    p1 = multiprocessing.Process(target=process1_generate, args=(pipe1_send,))
+    p2 = multiprocessing.Process(target=process2_square, args=(pipe1_recv, pipe2_send))
+    p3 = multiprocessing.Process(target=process3_write, args=(pipe2_recv, "squared_numbers.txt"))
+
+    p1.start()
+    p2.start()
+    p3.start()
+
+    # Close parent copies of pipe endpoints
+    pipe1_recv.close()
+    pipe1_send.close()
+    pipe2_recv.close()
+    pipe2_send.close()
+
+    p1.join()
+    p2.join()
+    p3.join()
+
+    print("Pipeline completed. Results saved to squared_numbers.txt")

@@ -1,0 +1,119 @@
+Option Explicit
+
+' PRACTICE ASSIGNMENT 1: DATA ANALYSIS USING PIE CHARTS
+' Creates a sample application-assessment dashboard with five pie charts.
+' Replace the sample values with your actual assessment dataset if available.
+
+Sub CreateApplicationAssessmentDashboard()
+
+    Dim wsData As Worksheet, wsDash As Worksheet
+    Dim chartObj As ChartObject
+    Dim categories As Variant, values As Variant
+    Dim titles As Variant
+    Dim i As Long, r As Long, c As Long
+    Dim startRow As Long, startCol As Long
+
+    Application.ScreenUpdating = False
+    Application.DisplayAlerts = False
+
+    On Error Resume Next
+    Worksheets("AssessmentData").Delete
+    Worksheets("AssessmentDashboard").Delete
+    On Error GoTo 0
+
+    Application.DisplayAlerts = True
+
+    Set wsData = Worksheets.Add
+    wsData.Name = "AssessmentData"
+
+    ' Sample data tables
+    wsData.Range("A1:B1").Value = Array("Server Type", "Applications")
+    wsData.Range("A2:B5").Value = Array( _
+        Array("Windows", 35), Array("Linux", 25), _
+        Array("Unix", 15), Array("Cloud", 25))
+
+    wsData.Range("D1:E1").Value = Array("Technology", "Applications")
+    wsData.Range("D2:E5").Value = Array( _
+        Array("Java", 30), Array("Python", 20), _
+        Array(" .NET", 25), Array("Other", 25))
+
+    wsData.Range("G1:H1").Value = Array("Disposition", "Applications")
+    wsData.Range("G2:H5").Value = Array( _
+        Array("Retain", 40), Array("Modernize", 30), _
+        Array("Retire", 20), Array("Replace", 10))
+
+    wsData.Range("J1:K1").Value = Array("Assessment Status", "Applications")
+    wsData.Range("J2:K4").Value = Array( _
+        Array("Completed", 60), Array("In Progress", 25), _
+        Array("Pending", 15))
+
+    wsData.Range("M1:N1").Value = Array("Business Criticality", "Applications")
+    wsData.Range("M2:N4").Value = Array( _
+        Array("High", 25), Array("Medium", 45), _
+        Array("Low", 30))
+
+    wsData.Columns("A:N").AutoFit
+
+    Set wsDash = Worksheets.Add(After:=wsData)
+    wsDash.Name = "AssessmentDashboard"
+    wsDash.Range("A1").Value = "APPLICATION ASSESSMENT DASHBOARD"
+    wsDash.Range("A1").Font.Bold = True
+    wsDash.Range("A1").Font.Size = 20
+
+    titles = Array("Server Distribution", "Technology Share", _
+                   "Application Disposition", "Assessment Status", _
+                   "Business Criticality")
+
+    ' Create five pie charts
+    For i = 0 To 4
+        Select Case i
+            Case 0
+                categories = wsData.Range("A1:A5")
+                values = wsData.Range("B1:B5")
+            Case 1
+                categories = wsData.Range("D1:D5")
+                values = wsData.Range("E1:E5")
+            Case 2
+                categories = wsData.Range("G1:G5")
+                values = wsData.Range("H1:H5")
+            Case 3
+                categories = wsData.Range("J1:J4")
+                values = wsData.Range("K1:K4")
+            Case 4
+                categories = wsData.Range("M1:M4")
+                values = wsData.Range("N1:N4")
+        End Select
+
+        startRow = 3 + (i \ 2) * 18
+        startCol = 1 + (i Mod 2) * 8
+
+        Set chartObj = wsDash.ChartObjects.Add( _
+            Left:=wsDash.Cells(startRow, startCol).Left, _
+            Top:=wsDash.Cells(startRow, startCol).Top, _
+            Width:=350, Height:=250)
+
+        With chartObj.Chart
+            .ChartType = xlPie
+            .SetSourceData Source:=Union(categories, values)
+            .HasTitle = True
+            .ChartTitle.Text = titles(i)
+            .HasLegend = True
+            .Legend.Position = xlLegendPositionRight
+
+            With .SeriesCollection(1)
+                .ApplyDataLabels
+                .DataLabels.ShowCategoryName = True
+                .DataLabels.ShowValue = True
+                .DataLabels.ShowPercentage = True
+                .DataLabels.Separator = vbNewLine
+            End With
+        End With
+    Next i
+
+    wsDash.Columns("A:O").ColumnWidth = 14
+    wsDash.Activate
+
+    Application.ScreenUpdating = True
+    MsgBox "Application Assessment Dashboard created with five pie charts.", vbInformation
+
+End Sub

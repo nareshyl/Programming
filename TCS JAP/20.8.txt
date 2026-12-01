@@ -1,0 +1,415 @@
+================================================================================
+WEB DEVELOPMENT TOOLS - ADVANCED SKILL BUILDING EXERCISE
+================================================================================
+
+--------------------------------------------------------------------------------
+EXERCISE 1: MOVIE SEARCH APP (OMDb API, Debouncing, Axios & Skeleton Loading)
+--------------------------------------------------------------------------------
+
+### Setup Instructions ###
+# Install required packages in your React project:
+# npm install axios react-loading-skeleton
+
+### MovieSearchApp.jsx ###
+import React, { useState, useEffect, useRef } from "react";
+import axios from "axios";
+import Skeleton from "react-loading-skeleton";
+import "react-loading-skeleton/dist/skeleton.css";
+import "./MovieSearchApp.css";
+
+// Replace with your active OMDb API key (https://www.omdbapi.com/apikey.aspx)
+const OMDB_API_KEY = "YOUR_OMDB_API_KEY";
+const OMDB_BASE_URL = "https://www.omdbapi.com/";
+
+function MovieSearchApp() {
+  const [searchTerm, setSearchTerm] = useState("Inception");
+  const [debouncedQuery, setDebouncedQuery] = useState("Inception");
+  const [movies, setMovies] = useState([]);
+  const [page, setPage] = useState(1);
+  const [totalResults, setTotalResults] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [error, setError] = useState(null);
+
+  const debounceTimerRef = useRef(null);
+
+  // --------------------------------------------------------------------------
+  // 1. Debounce User Search Input using setTimeout() (500ms delay)
+  // --------------------------------------------------------------------------
+  useEffect(() => {
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+    }
+
+    debounceTimerRef.current = setTimeout(() => {
+      const trimmed = searchTerm.trim();
+      setDebouncedQuery(trimmed);
+      setPage(1);
+    }, 500);
+
+    return () => clearTimeout(debounceTimerRef.current);
+  }, [searchTerm]);
+
+  // --------------------------------------------------------------------------
+  // 2. Fetch Movies from OMDb API using Axios
+  // --------------------------------------------------------------------------
+  useEffect(() => {
+    if (!debouncedQuery) {
+      setMovies([]);
+      setTotalResults(0);
+      setError(null);
+      return;
+    }
+
+    const abortController = new AbortController();
+
+    async function fetchMovies() {
+      const isFirstPage = page === 1;
+      if (isFirstPage) {
+        setLoading(true);
+      } else {
+        setLoadingMore(true);
+      }
+      setError(null);
+
+      try {
+        const response = await axios.get(OMDB_BASE_URL, {
+          params: {
+            apikey: OMDB_API_KEY,
+            s: debouncedQuery,
+            page: page
+          },
+          signal: abortController.signal
+        });
+
+        const data = response.data;
+
+        if (data.Response === "True") {
+          setMovies((prevMovies) =>
+            isFirstPage ? data.Search : [...prevMovies, ...data.Search]
+          );
+          setTotalResults(parseInt(data.totalResults, 10) || 0);
+        } else {
+          if (isFirstPage) {
+            setMovies([]);
+            setTotalResults(0);
+          }
+          setError(data.Error || "No movies found.");
+        }
+      } catch (err) {
+        if (!axios.isCancel(err)) {
+          setError("Failed to fetch movie data. Verify your OMDb API key and network.");
+        }
+      } finally {
+        setLoading(false);
+        setLoadingMore(false);
+      }
+    }
+
+    fetchMovies();
+
+    return () => abortController.abort();
+  }, [debouncedQuery, page]);
+
+  // --------------------------------------------------------------------------
+  // 3. Load More Pagination Handler
+  // --------------------------------------------------------------------------
+  const handleLoadMore = () => {
+    if (!loadingMore && movies.length < totalResults) {
+      setPage((prevPage) => prevPage + 1);
+    }
+  };
+
+  const hasMorePages = movies.length < totalResults;
+
+  return (
+    <div className="movie-app">
+      <header className="app-header">
+        <h1>Movie Search Explorer</h1>
+        <p>Powered by OMDb API, Axios &amp; Debounced Search</p>
+
+        <div className="search-bar-wrapper">
+          <input
+            type="text"
+            className="search-input"
+            placeholder="Search movies by title (e.g., Interstellar, Batman)..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            aria-label="Search movies"
+          />
+          {searchTerm && (
+            <button
+              type="button"
+              className="clear-btn"
+              onClick={() => setSearchTerm("")}
+              aria-label="Clear search"
+            >
+              &times;
+            </button>
+          )}
+        </div>
+      </header>
+
+      <main className="results-container">
+        {/* Error Message Banner */}
+        {!loading && error && (
+          <div className="status-message error-box" role="alert">
+            {error}
+          </div>
+        )}
+
+        {/* Initial Skeleton Loading Grid */}
+        {loading && (
+          <div className="movie-grid" aria-label="Loading movies">
+            {Array.from({ length: 8 }).map((_, index) => (
+              <div className="movie-card" key={index}>
+                <Skeleton height={300} borderRadius={8} />
+                <div className="card-details">
+                  <Skeleton height={20} width="80%" style={{ marginBottom: 8 }} />
+                  <Skeleton height={16} width="40%" />
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Movie Cards Grid */}
+        {!loading && movies.length > 0 && (
+          <>
+            <p className="results-count">
+              Showing <strong>{movies.length}</strong> of <strong>{totalResults}</strong> results for "{debouncedQuery}"
+            </p>
+
+            <div className="movie-grid">
+              {movies.map((movie) => (
+                <article className="movie-card" key={movie.imdbID}>
+                  <div className="poster-wrapper">
+                    <img
+                      src={
+                        movie.Poster !== "N/A"
+                          ? movie.Poster
+                          : "https://via.placeholder.com/300x450?text=No+Poster"
+                      }
+                      alt={`${movie.Title} poster`}
+                      loading="lazy"
+                    />
+                    <span className="type-badge">{movie.Type}</span>
+                  </div>
+                  <div className="card-details">
+                    <h2 className="movie-title">{movie.Title}</h2>
+                    <p className="movie-year">{movie.Year}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            {/* Load More Pagination Controls */}
+            {hasMorePages && (
+              <div className="pagination-controls">
+                <button
+                  type="button"
+                  className="load-more-btn"
+                  onClick={handleLoadMore}
+                  disabled={loadingMore}
+                >
+                  {loadingMore ? "Loading More Movies..." : "Load More"}
+                </button>
+              </div>
+            )}
+          </>
+        )}
+      </main>
+    </div>
+  );
+}
+
+export default MovieSearchApp;
+
+
+### MovieSearchApp.css ###
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: #0f172a;
+  color: #f8fafc;
+  min-height: 100vh;
+}
+
+.movie-app {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 20px;
+}
+
+.app-header {
+  text-align: center;
+  margin-bottom: 36px;
+}
+
+.app-header h1 {
+  font-size: 2rem;
+  margin-bottom: 8px;
+  color: #ffffff;
+}
+
+.app-header p {
+  color: #94a3b8;
+  margin-bottom: 24px;
+  font-size: 0.95rem;
+}
+
+.search-bar-wrapper {
+  position: relative;
+  max-width: 540px;
+  margin: 0 auto;
+}
+
+.search-input {
+  width: 100%;
+  padding: 14px 42px 14px 18px;
+  font-size: 1rem;
+  border-radius: 10px;
+  border: 2px solid #334155;
+  background-color: #1e293b;
+  color: #ffffff;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.search-input:focus {
+  border-color: #3b82f6;
+}
+
+.clear-btn {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: #94a3b8;
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+
+.clear-btn:hover {
+  color: #ffffff;
+}
+
+.results-count {
+  color: #94a3b8;
+  font-size: 0.9rem;
+  margin-bottom: 18px;
+}
+
+.movie-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 24px;
+}
+
+.movie-card {
+  background-color: #1e293b;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #334155;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.movie-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+}
+
+.poster-wrapper {
+  position: relative;
+  height: 310px;
+  background-color: #0f172a;
+}
+
+.poster-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.type-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background-color: rgba(15, 23, 42, 0.85);
+  color: #60a5fa;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 4px 8px;
+  border-radius: 4px;
+  border: 1px solid #334155;
+}
+
+.card-details {
+  padding: 14px 16px;
+}
+
+.movie-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #f8fafc;
+  margin-bottom: 6px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.movie-year {
+  font-size: 0.85rem;
+  color: #94a3b8;
+}
+
+.status-message {
+  text-align: center;
+  padding: 24px;
+  border-radius: 10px;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.error-box {
+  background-color: rgba(239, 68, 68, 0.15);
+  border: 1px solid #ef4444;
+  color: #fca5a5;
+}
+
+.pagination-controls {
+  text-align: center;
+  margin-top: 36px;
+}
+
+.load-more-btn {
+  padding: 12px 28px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: #2563eb;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.load-more-btn:hover:not(:disabled) {
+  background-color: #1d4ed8;
+}
+
+.load-more-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+================================================================================

@@ -1,0 +1,38 @@
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+struct ConsoleLoggingPolicy {
+    static void log(const string& message) {
+        cout << "[LOG] " << message << endl;
+    }
+};
+
+struct SilentLoggingPolicy {
+    static void log(const string&) {
+        // Logging disabled.
+    }
+};
+
+template <typename Policy>
+class Component {
+public:
+    void performOperation(const string& operation) {
+        Policy::log("Performing operation: " + operation);
+        cout << "Operation completed: " << operation << endl;
+    }
+};
+
+int main() {
+    Component<ConsoleLoggingPolicy> loggedComponent;
+    Component<SilentLoggingPolicy> silentComponent;
+
+    cout << "Component with logging policy:" << endl;
+    loggedComponent.performOperation("Sensor data processing");
+
+    cout << "\nComponent with silent policy:" << endl;
+    silentComponent.performOperation("Sensor data processing");
+
+    return 0;
+}

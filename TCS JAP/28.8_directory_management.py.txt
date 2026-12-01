@@ -1,0 +1,97 @@
+import os
+
+def create_directory():
+    path = input("Enter directory name/path to create: ").strip()
+    try:
+        os.mkdir(path)
+        print(f"Directory created successfully: {path}")
+    except FileExistsError:
+        print("Error: Directory already exists.")
+    except FileNotFoundError:
+        print("Error: Parent directory does not exist.")
+    except PermissionError:
+        print("Error: Permission denied.")
+    except OSError as e:
+        print(f"Error: {e}")
+
+def delete_directory():
+    path = input("Enter directory name/path to delete: ").strip()
+    try:
+        os.rmdir(path)
+        print(f"Directory deleted successfully: {path}")
+    except FileNotFoundError:
+        print("Error: Directory does not exist.")
+    except NotADirectoryError:
+        print("Error: The specified path is not a directory.")
+    except OSError as e:
+        print(f"Error: Could not delete directory. It may not be empty. ({e})")
+
+def list_directory():
+    path = input("Enter directory path (press Enter for current directory): ").strip()
+    if not path:
+        path = "."
+    try:
+        items = os.listdir(path)
+        print(f"Contents of {os.path.abspath(path)}:")
+        if items:
+            for item in items:
+                print(item)
+        else:
+            print("Directory is empty.")
+    except FileNotFoundError:
+        print("Error: Directory does not exist.")
+    except NotADirectoryError:
+        print("Error: The specified path is not a directory.")
+    except PermissionError:
+        print("Error: Permission denied.")
+    except OSError as e:
+        print(f"Error: {e}")
+
+def navigate_directory():
+    path = input("Enter directory path to navigate to: ").strip()
+    try:
+        os.chdir(path)
+        print("Navigation successful.")
+        print("Current working directory:", os.getcwd())
+    except FileNotFoundError:
+        print("Error: Directory does not exist.")
+    except NotADirectoryError:
+        print("Error: The specified path is not a directory.")
+    except PermissionError:
+        print("Error: Permission denied.")
+    except OSError as e:
+        print(f"Error: {e}")
+
+def show_current_directory():
+    print("Current working directory:", os.getcwd())
+
+def main():
+    while True:
+        print("\n--- Directory Management System ---")
+        print("1. Create directory")
+        print("2. Delete directory")
+        print("3. List directory contents")
+        print("4. Navigate to directory")
+        print("5. Show current directory")
+        print("6. Exit")
+
+        choice = input("Enter your choice (1-6): ").strip()
+
+        if choice == "1":
+            create_directory()
+        elif choice == "2":
+            delete_directory()
+        elif choice == "3":
+            list_directory()
+        elif choice == "4":
+            navigate_directory()
+        elif choice == "5":
+            show_current_directory()
+        elif choice == "6":
+            print("Exiting Directory Management System.")
+            break
+        else:
+            print("Invalid choice. Please enter a number from 1 to 6.")
+
+if __name__ == "__main__":
+    main()

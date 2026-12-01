@@ -1,0 +1,492 @@
+18.10 PRACTICE ASSIGNMENT II MODULE: WEB TECHNOLOGY TOPIC: INTRODUCTION
+TO BOOTSTRAP PROJECT: RESPONSIVE BLOG WEBSITE USING BOOTSTRAP
+
+This single-page solution covers all 3 tasks in the uploaded
+assignment: 
+ 1. Blog Post Management
+ 2. Comment Section 
+ 3. Complete Responsive Blog Website Layout
+
+
+<!DOCTYPE html>
+My Responsive Blog
+
+    <!-- =========================================
+         HEADER AND NAVIGATION
+    ========================================== -->
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+
+            <!-- Blog Logo / Brand -->
+            <a class="navbar-brand fw-bold" href="#">
+                MyBlog
+            </a>
+
+            <!-- Mobile navigation toggle -->
+            <button
+                class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarMenu"
+                aria-controls="navbarMenu"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
+
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <!-- Navigation menu -->
+            <div class="collapse navbar-collapse" id="navbarMenu">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#home">Home</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="#posts">Blog Posts</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="#comments">Comments</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="#footer">Contact</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+
+    <!-- =========================================
+         HERO / INTRODUCTION SECTION
+    ========================================== -->
+
+    <header class="hero-section py-5" id="home">
+        <div class="container text-center">
+            <h1 class="display-5 fw-bold">Welcome to My Blog</h1>
+
+            <p class="lead mb-0">
+                Ideas, technology, learning and inspiration.
+            </p>
+        </div>
+    </header>
+
+
+    <!-- =========================================
+         TASK 1: BLOG POST MANAGEMENT
+    ========================================== -->
+
+    <main class="container my-5">
+
+        <section id="posts">
+            <div class="d-flex justify-content-between align-items-center
+                        flex-wrap gap-2 mb-4">
+
+                <h2 class="fw-bold mb-0">Latest Blog Posts</h2>
+
+                <span class="badge bg-primary fs-6">
+                    Featured Articles
+                </span>
+            </div>
+
+            <!-- Bootstrap Grid -->
+            <div class="row g-4">
+
+                <!-- Blog Post 1 -->
+                <div class="col-12 col-md-6 col-lg-4">
+                    <article class="card blog-card border-0 shadow-sm">
+
+                        <img
+                            src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=1000"
+                            class="card-img-top blog-image"
+                            alt="People working together with computers">
+
+                        <div class="card-body d-flex flex-column">
+                            <h3 class="card-title h4">
+                                The Future of Technology
+                            </h3>
+
+                            <p class="text-muted small">
+                                Published: November 20, 2026
+                            </p>
+
+                            <p class="card-text">
+                                Technology continues to transform the way
+                                we communicate, learn, work and solve
+                                problems. Discover some exciting trends
+                                shaping our future.
+                            </p>
+
+                            <p class="mt-auto mb-0">
+                                <strong>Author:</strong> Naresh
+                            </p>
+
+                            <a href="#comments"
+                               class="btn btn-primary mt-3">
+                                Read & Comment
+                            </a>
+                        </div>
+                    </article>
+                </div>
+
+
+                <!-- Blog Post 2 -->
+                <div class="col-12 col-md-6 col-lg-4">
+                    <article class="card blog-card border-0 shadow-sm">
+
+                        <img
+                            src="https://images.unsplash.com/photo-1498056808020-6f7a9b5b1d1b?w=1000"
+                            class="card-img-top blog-image"
+                            alt="Laptop displaying programming code">
+
+                        <div class="card-body d-flex flex-column">
+                            <h3 class="card-title h4">
+                                Learning Web Development
+                            </h3>
+
+                            <p class="text-muted small">
+                                Published: November 18, 2026
+                            </p>
+
+                            <p class="card-text">
+                                Web development is an exciting skill.
+                                Start with HTML, CSS and JavaScript,
+                                then explore frameworks and create
+                                projects to strengthen your skills.
+                            </p>
+
+                            <p class="mt-auto mb-0">
+                                <strong>Author:</strong> Naresh
+                            </p>
+
+                            <a href="#comments"
+                               class="btn btn-primary mt-3">
+                                Read & Comment
+                            </a>
+                        </div>
+                    </article>
+                </div>
+
+
+                <!-- Blog Post 3 -->
+                <div class="col-12 col-md-6 col-lg-4">
+                    <article class="card blog-card border-0 shadow-sm">
+
+                        <img
+                            src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=1000"
+                            class="card-img-top blog-image"
+                            alt="Person studying and working on a laptop">
+
+                        <div class="card-body d-flex flex-column">
+                            <h3 class="card-title h4">
+                                Tips for Successful Learning
+                            </h3>
+
+                            <p class="text-muted small">
+                                Published: November 15, 2026
+                            </p>
+
+                            <p class="card-text">
+                                Consistent practice, effective time
+                                management and curiosity can help you
+                                achieve your learning goals.
+                                Build a routine and keep improving.
+                            </p>
+
+                            <p class="mt-auto mb-0">
+                                <strong>Author:</strong> Naresh
+                            </p>
+
+                            <a href="#comments"
+                               class="btn btn-primary mt-3">
+                                Read & Comment
+                            </a>
+                        </div>
+                    </article>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- =========================================
+             TASK 2: COMMENT SECTION
+        ========================================== -->
+
+        <section id="comments" class="mt-5">
+            <div class="row g-4">
+
+                <!-- Comment form -->
+                <div class="col-12 col-lg-6">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body p-4">
+
+                            <h2 class="h3 fw-bold mb-3">
+                                Leave a Comment
+                            </h2>
+
+                            <p class="text-muted">
+                                Share your thoughts about our blog posts.
+                            </p>
+
+                            <form id="commentForm" novalidate>
+
+                                <!-- Name -->
+                                <div class="mb-3">
+                                    <label for="visitorName"
+                                           class="form-label">
+                                        Name
+                                    </label>
+
+                                    <input
+                                        type="text"
+                                        class="form-control"
+                                        id="visitorName"
+                                        placeholder="Enter your name"
+                                        minlength="2"
+                                        required>
+
+                                    <div class="invalid-feedback">
+                                        Please enter your name
+                                        (at least 2 characters).
+                                    </div>
+                                </div>
+
+                                <!-- Email -->
+                                <div class="mb-3">
+                                    <label for="visitorEmail"
+                                           class="form-label">
+                                        Email
+                                    </label>
+
+                                    <input
+                                        type="email"
+                                        class="form-control"
+                                        id="visitorEmail"
+                                        placeholder="name@example.com"
+                                        required>
+
+                                    <div class="invalid-feedback">
+                                        Please enter a valid email address.
+                                    </div>
+                                </div>
+
+                                <!-- Comment -->
+                                <div class="mb-3">
+                                    <label for="visitorComment"
+                                           class="form-label">
+                                        Comment
+                                    </label>
+
+                                    <textarea
+                                        class="form-control"
+                                        id="visitorComment"
+                                        rows="4"
+                                        minlength="5"
+                                        placeholder="Write your comment..."
+                                        required></textarea>
+
+                                    <div class="invalid-feedback">
+                                        Please write a comment
+                                        (at least 5 characters).
+                                    </div>
+                                </div>
+
+                                <!-- Submit button -->
+                                <button
+                                    type="submit"
+                                    class="btn btn-primary">
+                                    Submit Comment
+                                </button>
+
+                                <!-- Success message -->
+                                <div
+                                    class="alert alert-success mt-3 d-none"
+                                    id="formSuccess"
+                                    role="alert">
+                                    Your comment was submitted successfully!
+                                </div>
+                            </form>
+
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- Display comments -->
+                <div class="col-12 col-lg-6">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body p-4">
+
+                            <h2 class="h3 fw-bold mb-3">
+                                Recent Comments
+                            </h2>
+
+                            <div id="commentList">
+
+                                <!-- Example existing comment -->
+                                <div class="comment-item bg-body-tertiary
+                                            rounded p-3 mb-3">
+                                    <h5 class="mb-1">Alex</h5>
+
+                                    <p class="text-muted small mb-2">
+                                        alex@example.com
+                                    </p>
+
+                                    <p class="mb-0">
+                                        Great article! I enjoyed reading
+                                        about the latest technology trends.
+                                    </p>
+                                </div>
+
+                                <div class="comment-item bg-body-tertiary
+                                            rounded p-3 mb-3">
+                                    <h5 class="mb-1">Sam</h5>
+
+                                    <p class="text-muted small mb-2">
+                                        sam@example.com
+                                    </p>
+
+                                    <p class="mb-0">
+                                        These learning tips are very useful.
+                                        Thank you for sharing!
+                                    </p>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+
+    <!-- =========================================
+         TASK 3: FOOTER
+    ========================================== -->
+
+    <footer id="footer" class="bg-dark text-white mt-5 py-4">
+        <div class="container">
+
+            <div class="row text-center text-md-start g-3">
+
+                <!-- Copyright -->
+                <div class="col-12 col-md-6">
+                    <p class="mb-0">
+                        &copy; 2026 MyBlog. All rights reserved.
+                    </p>
+                </div>
+
+                <!-- Social links -->
+                <div class="col-12 col-md-6 text-md-end">
+                    <a href="https://www.facebook.com/"
+                       class="text-white me-3"
+                       target="_blank"
+                       rel="noopener">
+                        Facebook
+                    </a>
+
+                    <a href="https://www.instagram.com/"
+                       class="text-white me-3"
+                       target="_blank"
+                       rel="noopener">
+                        Instagram
+                    </a>
+
+                    <a href="https://www.linkedin.com/"
+                       class="text-white"
+                       target="_blank"
+                       rel="noopener">
+                        LinkedIn
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </footer>
+
+
+    <!-- Bootstrap JavaScript Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+
+    <!-- =========================================
+         COMMENT FORM JAVASCRIPT
+    ========================================== -->
+
+    <script>
+        // Get form and related elements.
+        const commentForm = document.getElementById("commentForm");
+        const nameInput = document.getElementById("visitorName");
+        const emailInput = document.getElementById("visitorEmail");
+        const commentInput = document.getElementById("visitorComment");
+        const commentList = document.getElementById("commentList");
+        const formSuccess = document.getElementById("formSuccess");
+
+        // Handle form submission.
+        commentForm.addEventListener("submit", function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+
+            // Enable Bootstrap validation styles.
+            commentForm.classList.add("was-validated");
+
+            // Check form validity.
+            if (!commentForm.checkValidity()) {
+                formSuccess.classList.add("d-none");
+                return;
+            }
+
+            // Read entered values.
+            const name = nameInput.value.trim();
+            const email = emailInput.value.trim();
+            const comment = commentInput.value.trim();
+
+            // Create a new comment container.
+            const commentBox = document.createElement("div");
+            commentBox.className =
+                "comment-item bg-body-tertiary rounded p-3 mb-3";
+
+            // Create name heading.
+            const nameHeading = document.createElement("h5");
+            nameHeading.className = "mb-1";
+            nameHeading.textContent = name;
+
+            // Create email paragraph.
+            const emailParagraph = document.createElement("p");
+            emailParagraph.className = "text-muted small mb-2";
+            emailParagraph.textContent = email;
+
+            // Create comment paragraph.
+            const commentParagraph = document.createElement("p");
+            commentParagraph.className = "mb-0";
+            commentParagraph.textContent = comment;
+
+            // Add elements to the comment box.
+            commentBox.appendChild(nameHeading);
+            commentBox.appendChild(emailParagraph);
+            commentBox.appendChild(commentParagraph);
+
+            // Add the new comment at the top of the list.
+            commentList.prepend(commentBox);
+
+            // Display success message.
+            formSuccess.classList.remove("d-none");
+
+            // Reset form.
+            commentForm.reset();
+            commentForm.classList.remove("was-validated");
+        });
+
+        // Hide success alert when user starts typing again.
+        commentForm.addEventListener("input", function () {
+            formSuccess.classList.add("d-none");
+        });
+    </script>
+

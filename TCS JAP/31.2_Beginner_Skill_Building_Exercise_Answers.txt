@@ -1,0 +1,13 @@
+Exercise 1
+
+Process: The process is the set of steps, methods, and activities followed to develop software, such as requirements analysis, design, coding, testing, deployment, and maintenance. It provides an organized workflow and helps ensure consistent development.
+
+Product: The product is the software created as the result of the development process. Examples include a banking application, an e-commerce website, or a mobile app. It is the deliverable that users operate.
+
+Project: The project is the temporary effort undertaken to build or improve a software product. It includes planning, schedules, budget, team members, resources, and task coordination. For example, developing a college management system within three months is a project.
+
+In short, the process describes how software is developed, the product is what is developed, and the project manages the work required to develop it.
+
+Exercise 2
+
+The software engineering aspects that need improvement are testing, quality assurance, and defect management. Strengthening these activities helps identify bugs, performance issues, and reliability problems before the software is released. Functional testing checks whether features work correctly, performance testing checks stability under different workloads, and regression testing ensures that fixes do not introduce new problems. Quality assurance establishes standards and reviews throughout development, while defect management records, prioritizes, tracks, and resolves issues. Together, these practices reduce crashes, improve performance, and increase user satisfaction.

@@ -1,0 +1,9 @@
+Practice Assignment I – Scenario 1
+
+1. Most Suitable SDLC Model: Waterfall Model
+
+The Waterfall model is the most suitable for this government project because its requirements are fixed, deadlines are strict, and detailed documentation is required. Waterfall follows a sequential approach in which each phase—requirements analysis, design, implementation, testing, deployment, and maintenance—is completed systematically before moving to the next phase. This makes project progress easier to plan, monitor, and document. It is suitable when requirements are clearly defined and unlikely to change.
+
+2. Possible Drawbacks of Selecting Agile
+
+If Agile were selected instead, frequent changes and iterations could make it difficult to maintain the strict project schedule. Continuous customer feedback and repeated revisions may increase scope, time, and cost. Agile's comparatively lighter documentation approach may not satisfy the government's heavy documentation and audit requirements. Also, frequent changes could complicate approvals and coordination among stakeholders. Therefore, Waterfall is a better fit for this project because it supports stable requirements, predictable planning, strict deadlines, and comprehensive documentation.

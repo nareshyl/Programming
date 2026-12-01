@@ -1,0 +1,32 @@
+33.10 Practice Assignment - 2 Answers
+
+RACI Matrix: Multi-Team Software Project
+
+Legend:
+R = Responsible (performs the work)
+A = Accountable (owns the outcome / final decision)
+C = Consulted (provides input)
+I = Informed (kept updated)
+
+Activity | Frontend | Backend | QA | DevOps | Project Manager
+Requirements & planning | C | C | C | C | A/R
+UI/UX design | A/R | C | C | I | I
+Frontend development | A/R | C | C | I | I
+Backend/API development | C | A/R | C | I | I
+Code review | R | R | C | I | A
+Integration | R | R | C | A | I
+Test planning | C | C | A/R | C | I
+Functional testing | C | C | A/R | I | I
+Performance/security testing | C | C | A/R | R | I
+Bug fixing | R | R | C | C | A
+Documentation | R | R | C | C | A
+CI/CD pipeline setup | I | C | C | A/R | I
+Deployment to staging | I | C | R | A/R | I
+Production deployment | I | C | C | A/R | A
+Monitoring & rollback | I | C | C | A/R | I
+Release approval | C | C | C | C | A/R
+
+Notes:
+- Each activity has one Accountable (A) owner to avoid ambiguity.
+- Responsible teams carry out the task; consulted teams provide expertise; informed teams receive updates.
+- The matrix should be reviewed with all stakeholders and updated if team responsibilities change.

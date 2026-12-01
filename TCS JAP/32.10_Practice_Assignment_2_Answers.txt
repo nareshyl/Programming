@@ -1,0 +1,9 @@
+Practice Assignment II
+
+1. Which SDLC model would best support continuous updates and user-driven development?
+
+The Agile Model is the best choice for the fitness tracker application because it supports flexibility, iterative development, continuous updates, and user-driven improvements. The app can be developed in short iterations, with features released frequently and refined using user feedback and analytics.
+
+2. How does the model support rapid iteration and deployment?
+
+Agile divides development into short sprints. The team can develop and release features such as step tracking, calorie tracking, sleep monitoring, and workout tracking in small increments. After each release, user feedback and analytics are collected to identify improvements. The team can prioritize changes in the next sprint, test them continuously, and deploy updates frequently. This enables rapid iteration, continuous improvement, and a product that evolves according to users' needs.

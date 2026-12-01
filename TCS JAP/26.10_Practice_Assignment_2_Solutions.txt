@@ -1,0 +1,71 @@
+# Deadlock Detection and Avoidance (Banker's Algorithm)
+allocation = [[0,1,0],[2,0,0],[3,0,2],[2,1,1],[0,0,2]]
+maximum = [[7,5,3],[3,2,2],[9,0,2],[2,2,2],[4,3,3]]
+available = [3,3,2]
+
+def calculate_need(maximum, allocation):
+    return [[maximum[i][j]-allocation[i][j] for j in range(3)] for i in range(5)]
+
+def is_safe_state(allocation, need, available):
+    work = available[:]
+    finish = [False]*len(allocation)
+    sequence = []
+    while True:
+        found = False
+        for i in range(len(allocation)):
+            if not finish[i] and all(need[i][j] <= work[j] for j in range(3)):
+                work = [work[j]+allocation[i][j] for j in range(3)]
+                finish[i] = True
+                sequence.append(i)
+                found = True
+        if not found:
+            break
+    return all(finish), sequence
+
+def detect_deadlock(allocation, request, available):
+    work = available[:]
+    finish = [sum(allocation[i]) == 0 for i in range(len(allocation))]
+    while True:
+        found = False
+        for i in range(len(allocation)):
+            if not finish[i] and all(request[i][j] <= work[j] for j in range(3)):
+                work = [work[j]+allocation[i][j] for j in range(3)]
+                finish[i] = True
+                found = True
+        if not found:
+            break
+    return [i for i, done in enumerate(finish) if not done]
+
+def banker_request(pid, request, allocation, maximum, available):
+    need = calculate_need(maximum, allocation)
+    if any(request[j] > need[pid][j] for j in range(3)):
+        print("Request exceeds maximum declared need.")
+        return False
+    if any(request[j] > available[j] for j in range(3)):
+        print("Resources unavailable; process must wait.")
+        return False
+    trial_available = [available[j]-request[j] for j in range(3)]
+    trial_allocation = [row[:] for row in allocation]
+    trial_allocation[pid] = [trial_allocation[pid][j]+request[j] for j in range(3)]
+    trial_need = calculate_need(maximum, trial_allocation)
+    safe, sequence = is_safe_state(trial_allocation, trial_need, trial_available)
+    if safe:
+        allocation[pid] = trial_allocation[pid]
+        available[:] = trial_available
+        print("Request granted. Safe sequence:", [f"P{i}" for i in sequence])
+        return True
+    print("Request denied: unsafe state.")
+    return False
+
+if __name__ == "__main__":
+    need = calculate_need(maximum, allocation)
+    safe, sequence = is_safe_state(allocation, need, available)
+    print("Need matrix:", need)
+    print("Safe state:", safe)
+    print("Safe sequence:", [f"P{i}" for i in sequence] if safe else "None")
+
+    banker_request(1, [1,0,0], allocation, maximum, available)
+
+    requests = [[0,0,0],[1,0,2],[0,0,0],[0,0,0],[0,0,0]]
+    deadlocked = detect_deadlock(allocation, requests, available)
+    print("Deadlocked processes:", [f"P{i}" for i in deadlocked] if deadlocked else "None")

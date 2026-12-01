@@ -1,0 +1,37 @@
+Exercise 1: Strategies to Ensure Coordination, Task Visibility, and Accountability
+
+To manage a project team working across multiple departments and locations, I would adopt the following strategies:
+
+1. Clear Roles and Responsibilities: Define each team member's role, responsibilities, deliverables, and deadlines to avoid confusion and overlap.
+
+2. Centralized Project Management Tool: Use tools such as Jira, Trello, or Microsoft Project to assign tasks, track progress, set deadlines, and make work visible to everyone.
+
+3. Regular Communication: Conduct regular team meetings, daily or weekly check-ins, and use shared communication channels such as Microsoft Teams or Slack to discuss progress, blockers, and updates.
+
+4. Shared Documentation: Maintain centralized documents, meeting notes, project plans, and decisions so all team members can access the same information.
+
+5. Milestones and Progress Tracking: Establish milestones and measurable goals to monitor progress and identify delays early.
+
+6. Accountability: Assign an owner to every task, require status updates, and review completed work against agreed deliverables.
+
+These strategies improve collaboration, transparency, coordination, and accountability across geographically distributed teams.
+
+Exercise 2: Causes and Response When the Critical Path Changes
+
+Possible Causes:
+- Delays in critical tasks due to resource shortages or unexpected problems.
+- Changes in project scope or requirements.
+- Dependencies between activities changing or being delayed.
+- Incorrect duration estimates or newly identified risks.
+- Technical issues, rework, or stakeholder approval delays.
+
+Project Manager's Response:
+1. Analyze the updated project schedule and identify the new critical path.
+2. Determine the cause and impact of the change on project completion.
+3. Communicate the schedule change, risks, and implications to stakeholders.
+4. Reallocate resources or prioritize critical activities where possible.
+5. Consider schedule compression techniques such as fast-tracking or crashing, after evaluating risks and costs.
+6. Update the project plan, milestones, and task dependencies.
+7. Monitor progress closely and take corrective action to prevent further delays.
+
+A project manager should respond proactively, revise the schedule based on the updated critical path, and keep stakeholders informed to minimize the impact on project delivery.

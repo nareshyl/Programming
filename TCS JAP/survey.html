@@ -1,0 +1,229 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Website Improvement Survey</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f4f8;
+            margin: 0;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 600px;
+            background-color: white;
+            margin: auto;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2563eb;
+        }
+
+        .description {
+            text-align: center;
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        .option {
+            margin: 10px 0;
+        }
+
+        .option label {
+            display: inline;
+            font-weight: normal;
+            margin-left: 5px;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 25px;
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #1d4ed8;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Website Improvement Survey</h1>
+
+        <p class="description">
+            Help us improve our website by sharing your feedback.
+        </p>
+
+        <form>
+
+            <!-- Customer Details -->
+
+            <label for="name">Name:</label>
+            <input type="text" id="name"
+                   name="name" placeholder="Enter your name" required>
+
+            <label for="email">Email:</label>
+            <input type="email" id="email"
+                   name="email" placeholder="Enter your email" required>
+
+            <label for="age">Age:</label>
+            <input type="number" id="age"
+                   name="age" min="1" placeholder="Enter your age" required>
+
+            <!-- Profession Dropdown -->
+
+            <label for="profession">Select Your Profession:</label>
+
+            <select id="profession" name="profession" required>
+                <option value="">-- Select Profession --</option>
+                <option>Student</option>
+                <option>Teacher</option>
+                <option>Engineer</option>
+                <option>Business Person</option>
+                <option>Other</option>
+            </select>
+
+            <!-- Website Feedback -->
+
+            <label>How do you feel about our webpage?</label>
+
+            <div class="option">
+                <input type="radio" id="excellent"
+                       name="feedback" value="Excellent" required>
+                <label for="excellent">Excellent</label>
+            </div>
+
+            <div class="option">
+                <input type="radio" id="good"
+                       name="feedback" value="Good">
+                <label for="good">Good</label>
+            </div>
+
+            <div class="option">
+                <input type="radio" id="average"
+                       name="feedback" value="Average">
+                <label for="average">Average</label>
+            </div>
+
+            <div class="option">
+                <input type="radio" id="poor"
+                       name="feedback" value="Poor">
+                <label for="poor">Poor</label>
+            </div>
+
+            <!-- Favourite Content Dropdown -->
+
+            <label for="content">
+                What do you like most about our website?
+            </label>
+
+            <select id="content" name="content" required>
+                <option value="">-- Select an Option --</option>
+                <option>Design</option>
+                <option>Content</option>
+                <option>Navigation</option>
+                <option>Features</option>
+                <option>Performance</option>
+            </select>
+
+            <!-- Future Improvements -->
+
+            <label>
+                What improvements would you like to see?
+            </label>
+
+            <div class="option">
+                <input type="checkbox" id="design"
+                       name="improvements" value="Design">
+                <label for="design">Better Design</label>
+            </div>
+
+            <div class="option">
+                <input type="checkbox" id="speed"
+                       name="improvements" value="Speed">
+                <label for="speed">Faster Loading Speed</label>
+            </div>
+
+            <div class="option">
+                <input type="checkbox" id="content"
+                       name="improvements" value="Content">
+                <label for="content">More Content</label>
+            </div>
+
+            <div class="option">
+                <input type="checkbox" id="mobile"
+                       name="improvements" value="Mobile">
+                <label for="mobile">Mobile Friendly Design</label>
+            </div>
+
+            <div class="option">
+                <input type="checkbox" id="features"
+                       name="improvements" value="Features">
+                <label for="features">Additional Features</label>
+            </div>
+
+            <!-- Additional Suggestions -->
+
+            <label for="suggestions">
+                Additional Suggestions:
+            </label>
+
+            <textarea id="suggestions" name="suggestions"
+                      rows="4"
+                      placeholder="Enter your suggestions here..."></textarea>
+
+            <button type="submit">Submit Survey</button>
+
+        </form>
+
+    </div>
+
+</body>
+</html>

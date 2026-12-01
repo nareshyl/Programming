@@ -1,0 +1,94 @@
+import ipaddress
+
+interfaces = {}
+routing_table = []
+
+def configure_ip(interface, ip_address):
+    try:
+        ip = ipaddress.ip_interface(ip_address)
+        interfaces.setdefault(interface, {})
+        interfaces[interface]["ip"] = str(ip.ip)
+        interfaces[interface]["prefix"] = ip.network.prefixlen
+        interfaces[interface]["network"] = str(ip.network)
+        print(f"IP configured: {interface} -> {ip}")
+    except ValueError as error:
+        print(f"Invalid IP configuration: {error}")
+
+def configure_subnet(interface, subnet_mask):
+    try:
+        mask = ipaddress.IPv4Network(f"0.0.0.0/{subnet_mask}").netmask
+        prefix = ipaddress.IPv4Network(f"0.0.0.0/{subnet_mask}").prefixlen
+        interfaces.setdefault(interface, {})
+        interfaces[interface]["subnet_mask"] = str(mask)
+        interfaces[interface]["prefix"] = prefix
+        print(f"Subnet mask configured: {interface} -> {mask} (/{prefix})")
+    except ValueError as error:
+        print(f"Invalid subnet mask: {error}")
+
+def configure_route(destination, next_hop, interface):
+    try:
+        network = ipaddress.ip_network(destination, strict=False)
+        gateway = ipaddress.ip_address(next_hop)
+        route = {
+            "destination": str(network),
+            "next_hop": str(gateway),
+            "interface": interface
+        }
+        routing_table.append(route)
+        print(f"Route added: {network} via {gateway} on {interface}")
+    except ValueError as error:
+        print(f"Invalid route configuration: {error}")
+
+def display_configuration():
+    print("\n--- Network Interface Configuration ---")
+    if not interfaces:
+        print("No interfaces configured.")
+    for name, settings in interfaces.items():
+        print(f"Interface: {name}")
+        for key, value in settings.items():
+            print(f"  {key}: {value}")
+
+    print("\n--- Routing Table ---")
+    if not routing_table:
+        print("No routes configured.")
+    for route in routing_table:
+        print(
+            f"Destination: {route['destination']} | "
+            f"Next hop: {route['next_hop']} | "
+            f"Interface: {route['interface']}"
+        )
+
+def main():
+    while True:
+        print("\n=== Network Configuration Simulator ===")
+        print("1. Configure IP address")
+        print("2. Configure subnet mask")
+        print("3. Add routing entry")
+        print("4. Display configuration")
+        print("5. Exit")
+
+        choice = input("Enter choice: ").strip()
+
+        if choice == "1":
+            interface = input("Interface name: ").strip()
+            address = input("IP address with prefix (e.g., 192.168.1.10/24): ").strip()
+            configure_ip(interface, address)
+        elif choice == "2":
+            interface = input("Interface name: ").strip()
+            mask = input("Subnet mask (e.g., 255.255.255.0 or 24): ").strip()
+            configure_subnet(interface, mask)
+        elif choice == "3":
+            destination = input("Destination network (e.g., 10.0.0.0/8): ").strip()
+            next_hop = input("Next-hop IP address: ").strip()
+            interface = input("Interface name: ").strip()
+            configure_route(destination, next_hop, interface)
+        elif choice == "4":
+            display_configuration()
+        elif choice == "5":
+            print("Exiting Network Configuration Simulator.")
+            break
+        else:
+            print("Invalid choice. Please select 1-5.")
+
+if __name__ == "__main__":
+    main()

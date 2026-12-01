@@ -1,0 +1,55 @@
+-- Transaction & Concurrency Control
+-- Exercise 1: Basic Transaction with COMMIT and ROLLBACK
+-- MySQL 8+
+
+CREATE TABLE Accounts (
+    AccountID INT PRIMARY KEY,
+    Balance DECIMAL(10,2)
+);
+
+INSERT INTO Accounts VALUES
+(1, 500.00),
+(2, 300.00);
+
+START TRANSACTION;
+
+UPDATE Accounts
+SET Balance = Balance - 100.00
+WHERE AccountID = 1 AND Balance >= 100.00;
+
+-- Check if Account 1 has sufficient funds
+SELECT Balance INTO @balance_after_deduction
+FROM Accounts
+WHERE AccountID = 1;
+
+IF @balance_after_deduction >= 0 THEN
+    UPDATE Accounts
+    SET Balance = Balance + 100.00
+    WHERE AccountID = 2;
+
+    COMMIT;
+ELSE
+    ROLLBACK;
+END IF;
+
+-- Exercise 2: READ COMMITTED Isolation Level
+-- Run Connection 1 and Connection 2 separately.
+
+-- Connection 1:
+START TRANSACTION;
+UPDATE Products SET Price = 60.00 WHERE ProductID = 101;
+-- Do not commit yet.
+
+-- Connection 2:
+SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED;
+START TRANSACTION;
+SELECT Price FROM Products WHERE ProductID = 101;
+-- Returns the committed old price (50.00).
+
+-- Connection 1:
+COMMIT;
+
+-- Connection 2:
+SELECT Price FROM Products WHERE ProductID = 101;
+-- Returns the newly committed price (60.00).
+COMMIT;

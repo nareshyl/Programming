@@ -1,0 +1,89 @@
+# Exercise 1: Configuring a DHCP Server (Ubuntu/Linux)
+# NOTE: Run this only on a network you own/manage. A DHCP server can disrupt
+# an existing network if configured on the wrong interface.
+
+# 1. Install the DHCP server
+sudo apt update
+sudo apt install isc-dhcp-server
+
+# 2. Identify the network interface
+ip -br addr
+
+# 3. Edit DHCP configuration
+sudo nano /etc/dhcp/dhcpd.conf
+
+# Add the following example subnet configuration to dhcpd.conf:
+# (Adjust the subnet, range, router, and DNS values to match your LAN.)
+#
+# authoritative;
+# subnet 192.168.1.0 netmask 255.255.255.0 {
+#     range 192.168.1.100 192.168.1.200;
+#     option subnet-mask 255.255.255.0;
+#     option routers 192.168.1.1;
+#     option domain-name-servers 8.8.8.8, 1.1.1.1;
+#     default-lease-time 600;
+#     max-lease-time 7200;
+# }
+
+# 4. Set the DHCP server interface
+sudo nano /etc/default/isc-dhcp-server
+
+# Set the interface name in this line (replace enp3s0 as needed):
+# INTERFACESv4="enp3s0"
+
+# 5. Check the configuration for syntax errors
+sudo dhcpd -t -cf /etc/dhcp/dhcpd.conf
+
+# 6. Start and enable the DHCP service
+sudo systemctl restart isc-dhcp-server
+sudo systemctl enable isc-dhcp-server
+
+# 7. Check service status and logs
+sudo systemctl status isc-dhcp-server
+sudo journalctl -u isc-dhcp-server --no-pager -n 30
+
+# 8. On a client device, request an IP address (Linux)
+sudo dhclient -v <interface>
+
+# Verify the client received an address
+ip -br addr
+ip route
+
+
+# Exercise 2: Introduction to Wireshark
+
+# 1. Install Wireshark
+sudo apt update
+sudo apt install wireshark
+
+# 2. Start Wireshark
+wireshark
+
+# 3. List network interfaces before selecting one
+ip -br addr
+
+# 4. Generate traffic to capture (in another terminal)
+ping google.com
+curl http://neverssl.com
+
+# 5. Wireshark display filters (enter these in the filter bar):
+# HTTP traffic:
+http
+
+# HTTP requests:
+http.request
+
+# Traffic to/from google.com (DNS may resolve to multiple IPs):
+dns
+
+# TCP traffic:
+tcp
+
+# DHCP traffic:
+dhcp
+
+# ICMP traffic (ping):
+icmp
+
+# 6. Capture traffic from the command line with tcpdump (optional)
+sudo tcpdump -i <interface> -nn

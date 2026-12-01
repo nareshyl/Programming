@@ -1,0 +1,20 @@
+33.6 Advanced Skill Building Exercise - Answer
+
+Unadjusted Function Point Count (UFPC)
+
+Given:
+Inputs = 15, Weight = 4
+Outputs = 10, Weight = 5
+Inquiries = 5, Weight = 4
+Internal Files = 7, Weight = 7
+External Interfaces = 6, Weight = 5
+
+Calculation:
+Inputs: 15 × 4 = 60
+Outputs: 10 × 5 = 50
+Inquiries: 5 × 4 = 20
+Internal Files: 7 × 7 = 49
+External Interfaces: 6 × 5 = 30
+
+UFPC = 60 + 50 + 20 + 49 + 30
+UFPC = 209 Function Points

@@ -1,0 +1,48 @@
+-- Practice Assignment I: Routing data into multiple target tables
+
+CREATE TABLE Sales (
+    EmployeeID INT,
+    EmployeeName VARCHAR(100),
+    Department VARCHAR(50),
+    FiscalQuarter VARCHAR(10),
+    SalesAmount DECIMAL(10,2)
+);
+
+CREATE TABLE Marketing (
+    EmployeeID INT,
+    EmployeeName VARCHAR(100),
+    Department VARCHAR(50),
+    FiscalQuarter VARCHAR(10),
+    SalesAmount DECIMAL(10,2)
+);
+
+CREATE TABLE SourceData (
+    EmployeeID INT,
+    EmployeeName VARCHAR(100),
+    Department VARCHAR(50),
+    FiscalQuarter VARCHAR(10),
+    SalesAmount DECIMAL(10,2)
+);
+
+-- Bulk insert sample records into the source table
+INSERT ALL
+    INTO SourceData VALUES (101, 'John Smith', 'Sales', 'Q1', 15000)
+    INTO SourceData VALUES (102, 'Mary Jones', 'Marketing', 'Q1', 12000)
+    INTO SourceData VALUES (103, 'Steve Clark', 'Sales', 'Q2', 18000)
+    INTO SourceData VALUES (104, 'Emma Wilson', 'Marketing', 'Q2', 9000)
+    INTO SourceData VALUES (105, 'David Brown', 'Sales', 'Q3', 22000)
+    INTO SourceData VALUES (106, 'Lisa Taylor', 'Marketing', 'Q3', 14000)
+SELECT 1 FROM DUAL;
+
+-- Route records into the appropriate department tables
+INSERT ALL
+    WHEN Department = 'Sales' THEN
+        INTO Sales VALUES (EmployeeID, EmployeeName, Department, FiscalQuarter, SalesAmount)
+    WHEN Department = 'Marketing' THEN
+        INTO Marketing VALUES (EmployeeID, EmployeeName, Department, FiscalQuarter, SalesAmount)
+SELECT EmployeeID, EmployeeName, Department, FiscalQuarter, SalesAmount
+FROM SourceData;
+
+-- View the inserted records
+SELECT * FROM Sales;
+SELECT * FROM Marketing;

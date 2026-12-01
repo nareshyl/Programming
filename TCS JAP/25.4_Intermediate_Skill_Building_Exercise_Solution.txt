@@ -1,0 +1,67 @@
+' EXERCISE 1 - SUMMARIZING DATA WITH PIVOT TABLES
+' Assumes source data is in Sheet1!A1:D7 (Product, Region, Month, Sales)
+' Run this VBA macro to create a PivotTable on a new worksheet.
+
+Sub CreateSalesPivot()
+    Dim wsData As Worksheet, wsPivot As Worksheet
+    Dim pc As PivotCache, pt As PivotTable
+    Dim src As Range
+
+    Set wsData = ThisWorkbook.Worksheets("Sheet1")
+    Set src = wsData.Range("A1:D7")
+
+    On Error Resume Next
+    Application.DisplayAlerts = False
+    ThisWorkbook.Worksheets("SalesPivot").Delete
+    Application.DisplayAlerts = True
+    On Error GoTo 0
+
+    Set wsPivot = ThisWorkbook.Worksheets.Add
+    wsPivot.Name = "SalesPivot"
+
+    Set pc = ThisWorkbook.PivotCaches.Create( _
+        SourceType:=xlDatabase, SourceData:=src)
+
+    Set pt = pc.CreatePivotTable( _
+        TableDestination:=wsPivot.Range("A3"), _
+        TableName:="SalesByProductRegion")
+
+    With pt
+        .PivotFields("Product").Orientation = xlRowField
+        .PivotFields("Product").Position = 1
+
+        .PivotFields("Region").Orientation = xlColumnField
+        .PivotFields("Region").Position = 1
+
+        .AddDataField .PivotFields("Sales"), "Total Sales", xlSum
+
+        .PivotFields("Month").Orientation = xlPageField
+        .PivotFields("Month").Position = 1
+    End With
+End Sub
+
+
+' EXERCISE 2 - CONDITIONAL FORMULAS AND VISUALIZATION
+' Assumes data is in A1:C6:
+' Order ID | Customer | Order Value
+' Put the following formula in D2 and fill down to D6.
+
+=IF(C2>200,"High Value","Regular")
+
+' Count High Value orders:
+=COUNTIF(D2:D6,"High Value")
+
+' Count Regular orders:
+=COUNTIF(D2:D6,"Regular")
+
+' Summary table for chart (put in F1:G3)
+' F1: Category    G1: Count
+' F2: High Value  G2:
+=COUNTIF(D2:D6,F2)
+
+' F3: Regular     G3:
+=COUNTIF(D2:D6,F3)
+
+' Create a column chart from F1:G3.
+' Apply Conditional Formatting to C2:C6:
+' Highlight cells greater than 200.

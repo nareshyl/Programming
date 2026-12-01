@@ -1,0 +1,43 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+// Exercise 1: Generic function to calculate the average of two numbers.
+template <typename T, typename U>
+auto calculateAverage(T a, U b) {
+    return (a + b) / 2.0;
+}
+
+// Exercise 2: Generic notification handler for different data types.
+template <typename T>
+class Notification {
+private:
+    T content;
+
+public:
+    Notification(T message) : content(message) {}
+
+    void send() const {
+        cout << "Notification: " << content << endl;
+    }
+};
+
+int main() {
+    // Exercise 1
+    cout << "Average of integers: " << calculateAverage(10, 20) << endl;
+    cout << "Average of floats: " << calculateAverage(5.5f, 8.5f) << endl;
+    cout << "Average of doubles: " << calculateAverage(12.25, 17.75) << endl;
+
+    cout << "\nExercise 2" << endl;
+
+    // Notifications with different data types
+    Notification<string> textAlert("Disk space low");
+    Notification<int> codeAlert(404);
+    Notification<bool> statusAlert(true);
+
+    textAlert.send();
+    codeAlert.send();
+    statusAlert.send();
+
+    return 0;
+}

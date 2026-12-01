@@ -1,0 +1,48 @@
+import java.io.*;
+import java.util.concurrent.TimeUnit;
+
+public class LoggingSystem {
+    private static final String PRIMARY_FILE = "app.log";
+    private static final String FALLBACK_FILE = "backup.log";
+    private static final int MAX_RETRIES = 3;
+
+    private static void writeLog(String fileName, String message) throws IOException {
+        try (FileWriter writer = new FileWriter(fileName, true)) {
+            writer.write(message + System.lineSeparator());
+        }
+    }
+
+    public static void log(String message) {
+        for (int attempt = 1; attempt <= MAX_RETRIES; attempt++) {
+            try {
+                writeLog(PRIMARY_FILE, message);
+                System.out.println("Log written to " + PRIMARY_FILE);
+                return;
+            } catch (IOException e) {
+                System.out.println("Attempt " + attempt + " failed: " + e.getMessage());
+
+                if (attempt < MAX_RETRIES) {
+                    try {
+                        TimeUnit.MILLISECONDS.sleep(750);
+                    } catch (InterruptedException interrupted) {
+                        Thread.currentThread().interrupt();
+                        break;
+                    }
+                }
+            }
+        }
+
+        try {
+            writeLog(FALLBACK_FILE, message);
+            System.out.println("Log written to " + FALLBACK_FILE);
+        } catch (IOException e) {
+            System.out.println("Failed to write to fallback file: " + e.getMessage());
+        }
+    }
+
+    public static void main(String[] args) {
+        log("Application started.");
+        log("User logged in.");
+        log("An error occurred.");
+    }
+}

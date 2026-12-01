@@ -1,0 +1,26 @@
+Practice Assignment II – Vague Requirements for a CRM System
+
+1. Conduct Stakeholder Interviews
+Meet with the client, sales representatives, managers, and other users to understand their daily workflows, pain points, and expectations. Ask specific questions instead of relying on vague statements such as “something like Salesforce, but simpler.”
+
+2. Identify and Analyze Requirements
+Collect and analyze the requirements. Define the CRM's essential functions, such as customer/contact management, lead tracking, sales pipeline management, follow-up reminders, and reporting. Identify constraints and dependencies.
+
+3. Create a Requirements Specification Document (SRS)
+Document requirements clearly and unambiguously. Include:
+- Functional requirements: Features and operations the CRM must provide.
+- Non-functional requirements: Performance, security, usability, scalability, and reliability.
+- Priorities: Categorize requirements as must-have, should-have, or nice-to-have.
+- Acceptance criteria: Define measurable conditions that confirm each requirement is successfully implemented.
+
+4. Develop Prototypes and Validate Requirements
+Create mockups or a simple prototype of important screens and workflows. Review them with the client and users, collect feedback, and confirm that the documented requirements match their expectations.
+
+5. Manage Changes and Obtain Approval
+Use a formal change-request process. Evaluate each new request for its impact on scope, cost, schedule, and resources. Update the requirements document and obtain approval before implementing changes.
+
+6. Maintain Traceability and Review Regularly
+Link each requirement to design elements, implementation tasks, and test cases. Conduct regular requirement reviews with stakeholders to ensure clarity and prevent scope creep.
+
+Conclusion:
+Clear, documented, prioritized, and approved requirements provide the development team with actionable guidance. Interviews, an SRS document, prototypes, acceptance criteria, change management, and traceability reduce misunderstandings, wasted effort, and scope creep.

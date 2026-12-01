@@ -1,0 +1,79 @@
+-- Exercise 1: Multi-Table Joins & Aggregation
+CREATE TABLE categories (
+    category_id INT PRIMARY KEY,
+    category_name VARCHAR(50)
+);
+
+CREATE TABLE products (
+    product_id INT PRIMARY KEY,
+    product_name VARCHAR(50),
+    category_id INT REFERENCES categories(category_id),
+    price DECIMAL(10,2)
+);
+
+CREATE TABLE sales (
+    sale_id INT PRIMARY KEY,
+    product_id INT REFERENCES products(product_id),
+    sale_date DATE,
+    quantity INT
+);
+
+INSERT INTO categories VALUES
+(1, 'Books'),
+(2, 'Electronics');
+
+INSERT INTO products VALUES
+(101, 'SQL Guide', 1, 29.99),
+(102, 'Wireless Mouse', 2, 19.99);
+
+INSERT INTO sales VALUES
+(1001, 101, '2023-01-15', 1),
+(1002, 102, '2023-02-08', 2);
+
+-- Total revenue per category in Q1 2023, including categories with no sales
+SELECT
+    c.category_name,
+    COALESCE(SUM(s.quantity * p.price), 0) AS total_revenue
+FROM categories c
+LEFT JOIN products p ON p.category_id = c.category_id
+LEFT JOIN sales s ON s.product_id = p.product_id
+    AND s.sale_date >= '2023-01-01'
+    AND s.sale_date < '2023-04-01'
+GROUP BY c.category_id, c.category_name;
+
+
+-- Exercise 2: Subqueries & Window Functions
+-- Extend the dataset
+INSERT INTO products VALUES (103, 'Ergonomic Keyboard', 2, 49.99);
+INSERT INTO sales VALUES (1003, 103, '2023-03-10', 2);
+
+-- Top 3 products per category by total sales quantity in 2023
+WITH ProductSales AS (
+    SELECT
+        p.product_id,
+        p.product_name,
+        c.category_name,
+        COALESCE(SUM(s.quantity), 0) AS total_quantity
+    FROM products p
+    JOIN categories c ON p.category_id = c.category_id
+    LEFT JOIN sales s ON s.product_id = p.product_id
+        AND s.sale_date >= '2023-01-01'
+        AND s.sale_date < '2024-01-01'
+    GROUP BY p.product_id, p.product_name, c.category_name
+),
+RankedProducts AS (
+    SELECT
+        product_id,
+        product_name,
+        category_name,
+        total_quantity,
+        DENSE_RANK() OVER (
+            PARTITION BY category_name
+            ORDER BY total_quantity DESC
+        ) AS sales_rank
+    FROM ProductSales
+)
+SELECT product_id, product_name, category_name, total_quantity, sales_rank
+FROM RankedProducts
+WHERE sales_rank <= 3
+ORDER BY category_name, sales_rank;

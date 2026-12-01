@@ -1,0 +1,141 @@
+-- Exercise 1: Serializable Isolation Level for Booking System (SQL Server)
+
+CREATE TABLE Seats (
+    SeatID INT PRIMARY KEY,
+    ShowID INT,
+    IsBooked BIT NOT NULL DEFAULT 0
+);
+
+INSERT INTO Seats (SeatID, ShowID, IsBooked)
+VALUES (101, 1, 0), (102, 1, 0), (103, 1, 0);
+
+CREATE TABLE Bookings (
+    BookingID INT IDENTITY(1,1) PRIMARY KEY,
+    SeatID INT NOT NULL UNIQUE,
+    UserID INT NOT NULL,
+    FOREIGN KEY (SeatID) REFERENCES Seats(SeatID)
+);
+
+-- Run this block in Session 1 (T1), then try the same block in Session 2 (T2).
+SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
+
+BEGIN TRY
+    BEGIN TRANSACTION;
+
+    IF EXISTS (
+        SELECT 1
+        FROM Seats WITH (UPDLOCK, HOLDLOCK)
+        WHERE SeatID = 101 AND IsBooked = 0
+    )
+    BEGIN
+        UPDATE Seats
+        SET IsBooked = 1
+        WHERE SeatID = 101 AND IsBooked = 0;
+
+        INSERT INTO Bookings (SeatID, UserID)
+        VALUES (101, 1001);
+
+        COMMIT TRANSACTION;
+        PRINT 'Booking successful.';
+    END
+    ELSE
+    BEGIN
+        ROLLBACK TRANSACTION;
+        PRINT 'Seat 101 is already booked. Transaction rolled back.';
+    END
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT > 0
+        ROLLBACK TRANSACTION;
+
+    PRINT 'Booking failed: ' + ERROR_MESSAGE();
+END CATCH;
+
+
+-- Exercise 2: Optimistic Concurrency Control for Inventory (SQL Server)
+
+CREATE TABLE Inventory (
+    ProductID INT PRIMARY KEY,
+    Stock INT NOT NULL,
+    VersionStamp ROWVERSION
+);
+
+INSERT INTO Inventory (ProductID, Stock)
+VALUES (5001, 100), (5002, 50);
+
+CREATE TABLE InventoryAudit (
+    AuditID INT IDENTITY(1,1) PRIMARY KEY,
+    ProductID INT NOT NULL,
+    OldStock INT NOT NULL,
+    NewStock INT NOT NULL,
+    ChangeTime DATETIME NOT NULL DEFAULT GETDATE()
+);
+
+GO
+
+CREATE PROCEDURE ReduceStock
+    @ProductID INT,
+    @Reduction INT,
+    @MaxRetries INT = 5
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @Attempt INT = 0;
+    DECLARE @OldStock INT;
+    DECLARE @NewStock INT;
+    DECLARE @Version BINARY(8);
+    DECLARE @RowsUpdated INT;
+
+    WHILE @Attempt < @MaxRetries
+    BEGIN
+        SET @Attempt += 1;
+
+        SELECT
+            @OldStock = Stock,
+            @Version = VersionStamp
+        FROM Inventory
+        WHERE ProductID = @ProductID;
+
+        IF @OldStock IS NULL
+        BEGIN
+            THROW 50001, 'Product not found.', 1;
+        END;
+
+        IF @OldStock < @Reduction
+        BEGIN
+            THROW 50002, 'Insufficient stock.', 1;
+        END;
+
+        SET @NewStock = @OldStock - @Reduction;
+
+        UPDATE Inventory
+        SET Stock = @NewStock
+        WHERE ProductID = @ProductID
+          AND VersionStamp = @Version;
+
+        SET @RowsUpdated = @@ROWCOUNT;
+
+        IF @RowsUpdated = 1
+        BEGIN
+            INSERT INTO InventoryAudit (ProductID, OldStock, NewStock)
+            VALUES (@ProductID, @OldStock, @NewStock);
+
+            PRINT 'Stock updated successfully.';
+            RETURN;
+        END;
+
+        PRINT 'Version conflict detected. Retrying...';
+    END;
+
+    THROW 50003, 'Update failed after maximum retries.', 1;
+END;
+GO
+
+-- Simulate two stock reductions:
+EXEC ReduceStock @ProductID = 5001, @Reduction = 20;
+EXEC ReduceStock @ProductID = 5001, @Reduction = 30;
+
+-- Verify stock and audit history:
+SELECT * FROM Inventory;
+SELECT * FROM InventoryAudit ORDER BY AuditID;

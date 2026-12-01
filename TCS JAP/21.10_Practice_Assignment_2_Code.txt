@@ -1,0 +1,24 @@
+-- Practice Assignment II: Dynamic Query and Runtime DDL
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_table_name VARCHAR2(30);
+    v_sql        VARCHAR2(1000);
+BEGIN
+    -- Generate table name using the current date (DDMMYYYY)
+    v_table_name := 'ACCOUNTS_' || TO_CHAR(SYSDATE, 'DDMMYYYY');
+
+    -- Create the table dynamically
+    v_sql := 'CREATE TABLE ' || v_table_name || ' (
+        Account_ID NUMBER PRIMARY KEY,
+        Created_Date DATE DEFAULT SYSDATE NOT NULL,
+        Value_Date DATE NOT NULL,
+        Created_By VARCHAR2(100) NOT NULL
+    )';
+
+    EXECUTE IMMEDIATE v_sql;
+
+    DBMS_OUTPUT.PUT_LINE('Table created successfully: ' || v_table_name);
+END;
+/

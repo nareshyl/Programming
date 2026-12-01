@@ -1,0 +1,40 @@
+-- Advanced Skill Building Exercise: Data Transformation with CASE and Aggregation
+
+CREATE TABLE Sales (
+    ProductID INT PRIMARY KEY,
+    ProductName VARCHAR(50),
+    SalesAmount INT
+);
+
+INSERT INTO Sales VALUES
+(1, 'Alpha', 12000),
+(2, 'Beta', 7000),
+(3, 'Gamma', 3000),
+(4, 'Delta', 4000);
+
+-- Categorize each product based on its sales amount
+SELECT
+    ProductID,
+    ProductName,
+    SalesAmount,
+    CASE
+        WHEN SalesAmount >= 10000 THEN 'High Sales'
+        WHEN SalesAmount >= 5000 THEN 'Medium Sales'
+        ELSE 'Low Sales'
+    END AS SalesCategory
+FROM Sales;
+
+-- Count the number of products in each sales category
+SELECT
+    SalesCategory,
+    COUNT(*) AS ProductCount
+FROM (
+    SELECT
+        CASE
+            WHEN SalesAmount >= 10000 THEN 'High Sales'
+            WHEN SalesAmount >= 5000 THEN 'Medium Sales'
+            ELSE 'Low Sales'
+        END AS SalesCategory
+    FROM Sales
+) AS CategorizedSales
+GROUP BY SalesCategory;

@@ -1,0 +1,30 @@
+// Exercise 1: C++ Function Template
+#include <iostream>
+using namespace std;
+
+template <typename T>
+void processData(T value) {
+    cout << "Sensor reading: " << value << endl;
+}
+
+int main() {
+    processData(1);          // int
+    processData(22.5f);     // float
+    processData(1013.25);    // double
+    return 0;
+}
+
+
+// Exercise 2: Java Bounded Generic Method
+class UploadDemo {
+    public static <T extends Number> void upload(T data) {
+        System.out.println("Uploading: " + data);
+    }
+
+    public static void main(String[] args) {
+        upload(Integer.valueOf(10));
+        upload(Double.valueOf(22.5));
+
+        // upload("Hello"); // Compile-time error: String is not a subtype of Number
+    }
+}

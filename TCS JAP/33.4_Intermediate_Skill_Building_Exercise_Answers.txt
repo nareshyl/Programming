@@ -1,0 +1,49 @@
+33.4 Intermediate Skill Building Exercise - Answers
+
+Exercise 1: Critical Path Method (CPM)
+
+Activity Network:
+Start -> A (4 days) -> B (5 days) -> D (6 days) -> Finish
+                         ^
+                         |
+             A (4 days) -> C (3 days) -> D (6 days)
+
+Dependencies:
+- A starts the project.
+- B and C both start after A.
+- D starts only after both B and C are completed.
+
+Possible Paths and Durations:
+1. A -> B -> D = 4 + 5 + 6 = 15 days
+2. A -> C -> D = 4 + 3 + 6 = 13 days
+
+Critical Path:
+A -> B -> D
+
+Total Project Duration:
+15 days
+
+Justification:
+The critical path is the longest path through the project network. It determines the minimum project completion time. Any delay in activities A, B, or D will delay the entire project.
+
+Exercise 2: Expected Time Estimation using PERT Formula
+
+PERT Formula:
+TE = (O + 4M + P) / 6
+
+Given:
+Optimistic time (O) = 4 days
+Most likely time (M) = 6 days
+Pessimistic time (P) = 10 days
+
+Calculation:
+TE = (4 + 4(6) + 10) / 6
+TE = (4 + 24 + 10) / 6
+TE = 38 / 6
+TE = 6.33 days (approximately)
+
+How PERT helps:
+PERT considers optimistic, most likely, and pessimistic estimates to account for uncertainty. It provides a weighted expected duration, helping project managers plan more realistically when task durations are uncertain.
+
+Most suitable project type:
+PERT is more suitable for new product development projects because their tasks, technologies, and requirements may be uncertain. Using three estimates helps account for risks and uncertainty in scheduling.
